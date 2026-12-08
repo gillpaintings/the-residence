@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
+<title>The Residence</title>
 
 <style>
 *{box-sizing:border-box}
@@ -381,15 +382,15 @@ const names={
  seed:'Sunflower seed',
  rose:'Red rose',
  horse:'Photograph of a horse',
- boy:'doll',
- cups:'Two teacups',
+ boy: 'doll',
+ cups:'Two mismatched teacups',
  blue:'Blue feather',
- scissors:'scissors',
+ scissors:'Antique scissors',
  button:'Silver button',
  coin:'Old coin',
  key:'Little key',
  bead:'Blue glass bead',
- lipstick:'red lipstick',
+ lipstick:'Vintage red lipstick',
  dreamcatcher:'Dreamcatcher',
  pen:'Black and gold fountain pen',
  fan:'Spanish flamenco fan',
@@ -402,8 +403,8 @@ const fortunes=[
  'Do not purchase the second lamp.',
  'A woman named Margaret knows something.',
  'You will find a reason to stay home.',
- 'Who are you when noone is watching?',
- 'You will soon lose something for the better.'
+ 'Something you lost is still underneath something else.',
+ 'You will soon misplace something of no importance.'
 ];
 
 /* SOUND */
@@ -1609,10 +1610,7 @@ async function wardrobe(){
 
  await wait(1400);
 
- say('I am the room in which I wait.
-I am also what is waiting.
-Only one of us will survive.
-What am I?');
+ say('I wear a fragile shell, yet carry life within. Once broken, I cannot be made whole again. What am I?');
 
  help('');
  busy=false;
