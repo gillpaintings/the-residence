@@ -455,5 +455,381 @@ entrance();
 $('back').onclick=()=>{if(!busy)room()};
 entrance();
 </script>
+<style>
+
+.crystalGlow {
+  animation: crystalGlow 3s infinite alternate;
+}
+
+@keyframes crystalGlow {
+  from {
+    opacity: .35;
+  }
+  to {
+    opacity: .9;
+  }
+}
+
+.initialReveal {
+  animation: initialReveal 3s forwards;
+}
+
+@keyframes initialReveal {
+  0% {
+    opacity: 0;
+    filter: blur(8px);
+  }
+  100% {
+    opacity: 1;
+    filter: blur(0);
+  }
+}
+
+</style>
+
+<script>
+
+/* CABINET DOLL */
+
+const previousCabinet = cabinet;
+
+cabinet = function() {
+
+  previousCabinet();
+
+  clickObject('cabinetDoll', () => {
+
+    say('She loves her dolls.');
+
+  });
+
+};
+
+
+/* DUMBWAITER INSTRUCTIONS */
+
+const previousDumbwaiter = dumbwaiter;
+
+dumbwaiter = function() {
+
+  previousDumbwaiter();
+
+  help(
+    'Place an object inside the dumbwaiter. ' +
+    'Something else will be returned to you. ' +
+    'Select an object from your inventory, ' +
+    'then tap the brass handle.'
+  );
+
+};
+
+
+/* THE FRAGILE EGG */
+
+const previousWardrobe = wardrobe;
+
+wardrobe = async function() {
+
+  await previousWardrobe();
+
+  say(
+    'I hold a life within a wall. ' +
+    'Once broken, no one can mend me. ' +
+    'What am I?'
+  );
+
+  help('Tap the egg or return to the parlour.');
+
+  const svg = $('scene').querySelector('svg');
+
+  const egg = svg.querySelector(
+    'ellipse[fill="url(#egg)"]'
+  );
+
+  if(egg) {
+
+    egg.id = 'fragileEgg';
+
+    clickObject('fragileEgg', () => {
+
+      say('Be gentle. Some things cannot be put back together.');
+
+    });
+
+  }
+
+};
+
+
+/* THE FORTUNE TELLER */
+
+const initials = [
+  'K',
+  'M',
+  'G',
+  'J',
+  'B'
+];
+
+let previousInitial = null;
+
+function crystalBall() {
+
+  show('crystalBall', `
+
+    <defs>
+
+      <radialGradient id="crystalGlass"
+        cx=".35" cy=".28" r=".8">
+
+        <stop stop-color="#c8c5b9"/>
+
+        <stop offset=".2"
+          stop-color="#8c929c"/>
+
+        <stop offset=".5"
+          stop-color="#555367"/>
+
+        <stop offset=".8"
+          stop-color="#292633"/>
+
+        <stop offset="1"
+          stop-color="#100e16"/>
+
+      </radialGradient>
+
+      <radialGradient id="crystalMist">
+
+        <stop stop-color="#d1c8e4"
+          stop-opacity=".7"/>
+
+        <stop offset=".5"
+          stop-color="#a19ab8"
+          stop-opacity=".3"/>
+
+        <stop offset="1"
+          stop-color="#817593"
+          stop-opacity="0"/>
+
+      </radialGradient>
+
+    </defs>
+
+    <rect width="600" height="400"
+      fill="#211713"/>
+
+    <rect y="285"
+      width="600" height="115"
+      fill="url(#wood)"/>
+
+    <ellipse cx="300" cy="348"
+      rx="140" ry="25"
+      fill="#100907"
+      opacity=".7"/>
+
+    <!-- Velvet cloth -->
+
+    <path d="M130 300
+      Q300 265 470 300
+      L510 400H90Z"
+      fill="url(#velvet)"/>
+
+    <!-- Antique brass stand -->
+
+    <ellipse cx="300" cy="322"
+      rx="105" ry="25"
+      fill="url(#gold)"/>
+
+    <path d="M220 270
+      Q230 310 205 320
+      H395
+      Q370 310 380 270Z"
+      fill="url(#gold)"/>
+
+    <ellipse cx="300" cy="278"
+      rx="85" ry="18"
+      fill="#49301b"/>
+
+    <!-- Crystal sphere -->
+
+    <g id="fortuneSphere">
+
+      <circle cx="300" cy="175"
+        r="120"
+        fill="url(#crystalGlass)"
+        stroke="#9a9295"
+        stroke-width="2"/>
+
+      <ellipse class="crystalGlow"
+        cx="300" cy="180"
+        rx="100" ry="95"
+        fill="url(#crystalMist)"/>
+
+      <ellipse cx="258" cy="110"
+        rx="32" ry="14"
+        transform="rotate(-35 258 110)"
+        fill="#eee8db"
+        opacity=".25"/>
+
+      <path d="M202 158
+        Q215 90 273 69"
+        stroke="#e3dfd5"
+        stroke-width="3"
+        fill="none"
+        opacity=".35"/>
+
+      <text id="fortuneInitial"
+        x="300" y="207"
+        text-anchor="middle"
+        font-family="Georgia"
+        font-size="90"
+        fill="#eee2c7"
+        opacity="0">
+      </text>
+
+    </g>
+
+  `,
+
+  '',
+  'Touch the crystal ball.'
+
+  );
+
+  clickObject(
+    'fortuneSphere',
+    revealInitial
+  );
+
+}
+
+
+/* REVEAL THE INITIAL */
+
+async function revealInitial() {
+
+  if(busy) return;
+
+  busy = true;
+
+  let initial;
+
+  do {
+
+    initial = initials[
+      Math.floor(
+        Math.random() * initials.length
+      )
+    ];
+
+  } while(initial === previousInitial);
+
+  previousInitial = initial;
+
+  const letter = $('fortuneInitial');
+
+  letter.classList.remove('initialReveal');
+
+  letter.textContent = '';
+
+  say('');
+
+  help('');
+
+  sound(220, 1.5, .025);
+
+  await wait(1500);
+
+  letter.textContent = initial;
+
+  letter.classList.add('initialReveal');
+
+  await wait(3000);
+
+  say(
+    'Someone with this initial ' +
+    'will mean something to you.'
+  );
+
+  help('Tap the arrow to return.');
+
+  busy = false;
+
+}
+
+
+/* ADD CRYSTAL BALL TO PARLOUR */
+
+const previousRoom = room;
+
+room = function() {
+
+  previousRoom();
+
+  const svg = $('scene').querySelector('svg');
+
+  if(!svg) return;
+
+  const group = document.createElementNS(
+    'http://www.w3.org/2000/svg',
+    'g'
+  );
+
+  group.id = 'crystalBallDisplay';
+
+  group.innerHTML = `
+
+    <!-- Small wooden shelf -->
+
+    <rect x="365" y="65"
+      width="68" height="8"
+      fill="url(#wood)"
+      stroke="#382417"/>
+
+    <path d="M375 73V84
+      M423 73V84"
+      stroke="#513421"
+      stroke-width="5"/>
+
+    <!-- Brass base -->
+
+    <ellipse cx="399" cy="61"
+      rx="19" ry="5"
+      fill="url(#gold)"/>
+
+    <path d="M389 48H409
+      L416 61H382Z"
+      fill="url(#gold)"/>
+
+    <!-- Crystal ball -->
+
+    <circle cx="399" cy="36"
+      r="22"
+      fill="#666477"
+      stroke="#aaa3a4"
+      stroke-width="1.5"/>
+
+    <circle class="crystalGlow"
+      cx="399" cy="36"
+      r="15"
+      fill="#b1a9c3"/>
+
+    <ellipse cx="391" cy="27"
+      rx="7" ry="4"
+      fill="#eee6d7"
+      opacity=".5"/>
+
+  `;
+
+  svg.appendChild(group);
+
+  clickObject(
+    'crystalBallDisplay',
+    crystalBall
+  );
+
+};
+
+</script>
 </body>
 </html>
