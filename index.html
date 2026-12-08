@@ -1,11 +1,9 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
-<title>The Residence</title>
 
 <style>
 *{box-sizing:border-box}
@@ -158,9 +156,7 @@ button,.hot{cursor:pointer}
 
 .glow{animation:glow 3s infinite alternate}
 .reveal{animation:reveal 3s forwards}
-
 .steam{animation:steam 3s infinite}
-
 .bubble{animation:bubble 2s infinite}
 
 .stream{
@@ -261,6 +257,48 @@ button,.hot{cursor:pointer}
  .item{width:49px;height:49px}
  #inventory{padding:6px;gap:4px}
 }
+
+#scene.lightFlicker{
+ animation:lightFlicker 1.4s linear;
+}
+
+@keyframes lightFlicker{
+ 0%,100%{filter:brightness(1)}
+ 12%{filter:brightness(.2)}
+ 19%{filter:brightness(.85)}
+ 32%{filter:brightness(.1)}
+ 40%{filter:brightness(1)}
+ 65%{filter:brightness(.35)}
+ 72%{filter:brightness(.9)}
+}
+
+#pendulumChain{
+ transform-origin:300px 45px;
+ transition:transform 2s ease-out;
+}
+
+#pendulumChain.swinging{
+ animation:pendulumSwing 1.4s ease-in-out infinite;
+}
+
+@keyframes pendulumSwing{
+ 0%,100%{transform:rotate(-24deg)}
+ 50%{transform:rotate(24deg)}
+}
+
+.pendulumAnswer{
+ transition:fill 1.5s,filter 1.5s;
+}
+
+.pendulumAnswer.illuminated{
+ fill:#fff1b8;
+ filter:drop-shadow(0 0 8px #e9bd65);
+}
+
+@media(prefers-reduced-motion:reduce){
+ #scene.lightFlicker{animation:none}
+}
+
 </style>
 </head>
 
@@ -353,7 +391,10 @@ const names={
  bead:'Blue glass bead',
  lipstick:'Vintage red lipstick',
  dreamcatcher:'Dreamcatcher',
- pen:'Black and gold fountain pen'
+ pen:'Black and gold fountain pen',
+ fan:'Spanish flamenco fan',
+ lollies:'Assorted lollies',
+ marzipan:'Marzipan sweets'
 };
 
 const fortunes=[
@@ -747,7 +788,63 @@ function art(id){
  <circle cx="50" cy="76" r="2" fill="#3c2d1c"/>
  <path d="M55 10Q65 12 60 35" stroke="#c7a25e" stroke-width="3" fill="none"/>
  <path d="M46 12V58" stroke="#7b7971" stroke-width="2"/>
- </g>`
+ </g>`,
+
+ fan:`
+ <g transform="rotate(-8 50 50)">
+ <path d="M50 88L5 37Q50 -15 95 37Z" fill="#241817" stroke="#100b09" stroke-width="2"/>
+ <path d="M50 79L9 35Q50 -7 91 35Z" fill="#96333d"/>
+ <path d="M9 35Q50 -7 91 35" stroke="#d2b28a" stroke-width="3" fill="none"/>
+ ${Array.from({length:13},(_,i)=>`
+ <path d="M50 88L${5+i*7.5} ${37-22*Math.sin(i*Math.PI/12)}" stroke="#b08b59" stroke-width="1.4"/>
+ `).join('')}
+ <path d="M17 35Q25 20 37 28 M39 20Q50 7 61 20 M63 28Q75 20 83 35" stroke="#d1b08c" stroke-width="2" fill="none"/>
+ <g fill="#d19b9c">
+ <circle cx="29" cy="33" r="5"/>
+ <circle cx="50" cy="23" r="5"/>
+ <circle cx="71" cy="33" r="5"/>
+ </g>
+ <g fill="#61704b">
+ <ellipse cx="35" cy="38" rx="5" ry="2"/>
+ <ellipse cx="56" cy="28" rx="5" ry="2"/>
+ <ellipse cx="77" cy="38" rx="5" ry="2"/>
+ </g>
+ <circle cx="50" cy="88" r="4" fill="#bd9b65"/>
+ <path d="M50 90Q62 96 57 100" stroke="#ad874e" stroke-width="2" fill="none"/>
+ </g>`,
+
+ lollies:`
+ <g transform="rotate(-20 28 30)">
+ <path d="M5 17L19 24L19 36L5 43Z M51 17L37 24V36L51 43Z" fill="#b16d80"/>
+ <ellipse cx="28" cy="30" rx="17" ry="13" fill="#a34b65"/>
+ <ellipse cx="23" cy="25" rx="8" ry="4" fill="#dfadba" opacity=".7"/>
+ </g>
+ <g transform="rotate(25 70 42)">
+ <path d="M46 29L59 36V48L46 55Z M94 29L81 36V48L94 55Z" fill="#b6a36a"/>
+ <ellipse cx="70" cy="42" rx="17" ry="13" fill="#bd944d"/>
+ <ellipse cx="65" cy="37" rx="8" ry="4" fill="#e7ce94" opacity=".7"/>
+ </g>
+ <g transform="rotate(-12 45 75)">
+ <path d="M19 62L33 69V81L19 88Z M71 62L57 69V81L71 88Z" fill="#8d9f8b"/>
+ <ellipse cx="45" cy="75" rx="18" ry="13" fill="#698b78"/>
+ <ellipse cx="39" cy="70" rx="8" ry="4" fill="#c2d2b6" opacity=".7"/>
+ </g>`,
+
+ marzipan:`
+ <ellipse cx="50" cy="86" rx="43" ry="9" fill="#302018" opacity=".4"/>
+ <path d="M9 39L50 25L91 39V80L50 94L9 80Z" fill="#9e7950"/>
+ <path d="M13 40L50 29L87 40L50 55Z" fill="#d9c5a1"/>
+ <path d="M13 45L50 59L87 45V77L50 90L13 77Z" fill="#b79a70"/>
+ <ellipse cx="30" cy="46" rx="16" ry="17" fill="#c98e8c"/>
+ <ellipse cx="25" cy="40" rx="7" ry="8" fill="#e3b6a7"/>
+ <path d="M30 30Q27 22 34 20" stroke="#66593b" stroke-width="2" fill="none"/>
+ <ellipse cx="37" cy="27" rx="7" ry="3" fill="#74835a"/>
+ <path d="M54 33Q43 49 51 60Q66 70 78 56Q84 45 67 33Q60 26 54 33Z" fill="#d5b66e"/>
+ <ellipse cx="58" cy="42" rx="7" ry="10" fill="#e7d39b"/>
+ <path d="M62 32V24" stroke="#66593b" stroke-width="3"/>
+ <ellipse cx="69" cy="25" rx="8" ry="3" fill="#74835a"/>
+ <path d="M30 67Q50 55 70 67V80Q50 92 30 80Z" fill="#d6b99a"/>
+ <path d="M35 68Q50 60 65 68" stroke="#ead7bc" stroke-width="3" fill="none"/>`
 
  })[id]||'';
 }
@@ -1034,7 +1131,7 @@ function fortune(){
  say(fortunes[n]);
 }
 
-/* ANIMATED FORTUNE TELLER BALL */
+/* CRYSTAL BALL */
 
 function crystalBall(){
  show('crystalBall',`
@@ -1169,14 +1266,33 @@ $('guestForm').addEventListener('submit',e=>{
  $('guestForm').hidden=true;
 
  if(firstName==='madeline'||firstName==='maddy'){
-  giftDrawer(['button','coin','key','bead'],'Here are some trinkets from a crow.');
- }else if(firstName==='alicia'){
-  giftDrawer(['lipstick','dreamcatcher'],'These are for you.');
+
+  giftDrawer(['button','coin','key','bead'],
+  'Here are some trinkets from a crow.');
+
+ }else if(firstName.startsWith('al')){
+
+  giftDrawer(['lipstick','dreamcatcher'],
+  'These are for you.');
+
  }else if(firstName.startsWith('d')){
-  giftDrawer(['pen'],'Something for you to write with.');
+
+  giftDrawer(['pen'],
+  'Because you like poetry.');
+
+ }else if(firstName.startsWith('j')){
+
+  giftDrawer(['fan'],'');
+
+ }else if(firstName.startsWith('p')){
+
+  giftDrawer(['lollies','marzipan'],'');
+
  }else{
-  say('How lovely of you to visit, '+name+'.');
+
+  say('How lovely of you to visit.');
   help('');
+
  }
 });
 
@@ -1694,6 +1810,13 @@ function schedulePhone(){
 }
 
 async function telephone(){
+
+ if(ringing&&!absent){
+  say("Please don't answer it.");
+  help('');
+  return;
+ }
+
  clearInterval(ringTimer);
  clearTimeout(phoneTimer);
  ringing=false;
@@ -1735,6 +1858,7 @@ async function leave(){
 
  $('music').pause();
  $('music').currentTime=0;
+ $('music').playbackRate=1;
 
  entrance();
 }
@@ -1742,62 +1866,6 @@ async function leave(){
 $('back').onclick=()=>{
  if(!busy)room();
 };
-
-/* START */
-
-entrance();
-
-</script>
-<style>
-
-#scene.lightFlicker{
- animation:lightFlicker 1.4s linear;
-}
-
-@keyframes lightFlicker{
- 0%,100%{filter:brightness(1)}
- 12%{filter:brightness(.2)}
- 19%{filter:brightness(.85)}
- 32%{filter:brightness(.1)}
- 40%{filter:brightness(1)}
- 65%{filter:brightness(.35)}
- 72%{filter:brightness(.9)}
-}
-
-#pendulumChain{
- transform-origin:300px 45px;
- transition:transform 2s ease-out;
-}
-
-#pendulumChain.swinging{
- animation:pendulumSwing 1.4s ease-in-out infinite;
-}
-
-@keyframes pendulumSwing{
- 0%,100%{transform:rotate(-24deg)}
- 50%{transform:rotate(24deg)}
-}
-
-.pendulumAnswer{
- transition:fill 1.5s,filter 1.5s;
-}
-
-.pendulumAnswer.illuminated{
- fill:#fff1b8;
- filter:drop-shadow(0 0 8px #e9bd65);
-}
-
-@media(prefers-reduced-motion:reduce){
- #scene.lightFlicker{
-  animation:none;
- }
-}
-
-</style>
-
-<script>
-
-(() => {
 
 /* PARANORMAL EVENTS */
 
@@ -1831,9 +1899,6 @@ function scheduleParanormal(){
 
 }
 
-
-/* OCCASIONAL FLICKERING LIGHTS */
-
 function flickerLights(){
 
  const roomScene=$('scene');
@@ -1851,9 +1916,6 @@ function flickerLights(){
  },1500);
 
 }
-
-
-/* MUSIC OCCASIONALLY SLOWS */
 
 let slowing=false;
 
@@ -1907,28 +1969,6 @@ async function slowMusic(){
  }
 
 }
-
-
-/* TELEPHONE WARNING */
-
-const originalTelephone=telephone;
-
-telephone=function(){
-
- if(ringing&&!absent){
-
-  say("Please don't answer it.");
-
-  help('');
-
-  return;
-
- }
-
- originalTelephone();
-
-};
-
 
 /* ANTIQUE PENDULUM IN PARLOUR */
 
@@ -2011,7 +2051,6 @@ room=function(){
 
 };
 
-
 /* PENDULUM CLOSEUP */
 
 function pendulum(){
@@ -2060,8 +2099,6 @@ function pendulum(){
   fill="#100906"
   opacity=".6"/>
 
- <!-- Ivory board -->
-
  <ellipse cx="300" cy="240"
   rx="225" ry="120"
   fill="url(#pendulumIvory)"
@@ -2086,8 +2123,6 @@ function pendulum(){
   stroke="#967951"
   stroke-dasharray="3 5"/>
 
- <!-- Engraved markings -->
-
  ${Array.from({length:48},(_,i)=>{
 
   const angle=i*Math.PI/24;
@@ -2106,8 +2141,6 @@ function pendulum(){
 
  }).join('')}
 
- <!-- Decorative stars -->
-
  <g fill="#80633f">
 
   <path d="M300 300L304 311
@@ -2121,8 +2154,6 @@ function pendulum(){
    L285 160L296 156Z"/>
 
  </g>
-
- <!-- Answers -->
 
  <text id="pendulumYes"
   class="pendulumAnswer"
@@ -2147,8 +2178,6 @@ function pendulum(){
   NO
 
  </text>
-
- <!-- Brass stand -->
 
  <ellipse cx="500" cy="280"
   rx="40" ry="14"
@@ -2178,14 +2207,10 @@ function pendulum(){
   r="7"
   fill="url(#gold)"/>
 
- <!-- Pendulum shadow -->
-
  <ellipse cx="300" cy="276"
   rx="24" ry="9"
   fill="#3d2b1b"
   opacity=".2"/>
-
- <!-- Moving crystal -->
 
  <g id="pendulumChain">
 
@@ -2222,8 +2247,6 @@ function pendulum(){
 
  </g>
 
- <!-- Invisible clickable area -->
-
  <rect id="pendulumTouch"
   x="75" y="25"
   width="450" height="340"
@@ -2240,9 +2263,6 @@ function pendulum(){
  hot('pendulumTouch',swingPendulum);
 
 }
-
-
-/* RANDOM YES OR NO */
 
 async function swingPendulum(){
 
@@ -2314,33 +2334,10 @@ async function swingPendulum(){
 
 }
 
+/* START */
 
-/* RESET MUSIC WHEN LEAVING */
-
-const originalLeave=leave;
-
-leave=async function(){
-
- $('music').playbackRate=1;
-
- await originalLeave();
-
- $('music').playbackRate=1;
-
-};
-
-
-/* START PARANORMAL EVENTS */
-
+entrance();
 scheduleParanormal();
-
-if(currentScene==='room'){
-
- room();
-
-}
-
-})();
 
 </script>
 </body>
