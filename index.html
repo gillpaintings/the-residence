@@ -831,5 +831,759 @@ room = function() {
 };
 
 </script>
+<style>
+
+#guestbookForm {
+  padding: 12px;
+  text-align: center;
+}
+
+#guestbookForm input {
+  width: 200px;
+  max-width: 80%;
+  font-family: Georgia, serif;
+}
+
+.giftDrawer {
+  transition: transform 1.8s ease;
+}
+
+.giftDrawer.openDrawer {
+  transform: translateY(220px);
+}
+
+</style>
+
+<script>
+
+(() => {
+
+/* CORRECT GILL'S DIALOGUE */
+
+const originalSay = say;
+
+say = function(text = '') {
+
+  if (
+    text.includes("doesn't like visitors") ||
+    text.includes("doesn’t like visitors")
+  ) {
+    text = 'She loves her dolls.';
+  }
+
+  if (
+    text.includes('I hold a life within a wall') ||
+    text.includes('Be gentle. Some things')
+  ) {
+    text =
+      'I wear a fragile shell, yet carry life within. ' +
+      'Once broken, I cannot be made whole again. ' +
+      'What am I?';
+  }
+
+  originalSay(text);
+
+};
+
+
+/* REMOVE EGG INSTRUCTIONS */
+
+const originalHelp = help;
+
+help = function(text = '') {
+
+  if (currentScene === 'wardrobe') {
+    text = '';
+  }
+
+  originalHelp(text);
+
+};
+
+const oldWardrobe = wardrobe;
+
+wardrobe = async function() {
+
+  await oldWardrobe();
+
+  say(
+    'I wear a fragile shell, yet carry life within. ' +
+    'Once broken, I cannot be made whole again. ' +
+    'What am I?'
+  );
+
+  help('');
+
+  const egg = $('fragileEgg');
+
+  if (egg) {
+
+    egg.onclick = null;
+    egg.onkeydown = null;
+    egg.classList.remove('hot');
+    egg.removeAttribute('tabindex');
+    egg.removeAttribute('role');
+
+  }
+
+};
+
+
+/* GUESTBOOK GIFTS */
+
+const guestGifts = {
+
+  silverButton: `
+
+    <circle cx="50" cy="50" r="32"
+      fill="#b5b6ae"
+      stroke="#6b6d68"
+      stroke-width="4"/>
+
+    <circle cx="50" cy="50" r="25"
+      fill="#d5d5c8"/>
+
+    <g fill="#4c4c48">
+      <circle cx="42" cy="42" r="4"/>
+      <circle cx="58" cy="42" r="4"/>
+      <circle cx="42" cy="58" r="4"/>
+      <circle cx="58" cy="58" r="4"/>
+    </g>
+
+  `,
+
+  oldCoin: `
+
+    <circle cx="50" cy="50" r="34"
+      fill="#ad8950"
+      stroke="#68502c"
+      stroke-width="4"/>
+
+    <circle cx="50" cy="50" r="27"
+      fill="none"
+      stroke="#d4b578"
+      stroke-width="2"/>
+
+    <text x="50" y="62"
+      font-family="Georgia"
+      font-size="34"
+      text-anchor="middle"
+      fill="#6e542f">1</text>
+
+  `,
+
+  littleKey: `
+
+    <circle cx="50" cy="24" r="17"
+      fill="none"
+      stroke="#bc9758"
+      stroke-width="8"/>
+
+    <path d="M50 41V89H68V78H58V67H69"
+      fill="none"
+      stroke="#bc9758"
+      stroke-width="7"/>
+
+  `,
+
+  blueBead: `
+
+    <ellipse cx="50" cy="50"
+      rx="29" ry="34"
+      fill="#456e91"
+      stroke="#263f59"
+      stroke-width="3"/>
+
+    <ellipse cx="40" cy="35"
+      rx="11" ry="16"
+      fill="#a5c5d5"
+      opacity=".7"/>
+
+    <ellipse cx="50" cy="20"
+      rx="8" ry="4"
+      fill="#172c3e"/>
+
+  `,
+
+  lipstick: `
+
+    <rect x="34" y="48"
+      width="32" height="44"
+      rx="3"
+      fill="#201917"/>
+
+    <rect x="34" y="40"
+      width="32" height="17"
+      fill="#c5a16a"/>
+
+    <path d="M40 43V17
+      Q40 8 60 5V43Z"
+      fill="#a72c3d"/>
+
+    <path d="M43 20L56 13"
+      stroke="#df7780"
+      stroke-width="3"/>
+
+  `,
+
+  dreamcatcher: `
+
+    <circle cx="50" cy="32" r="27"
+      fill="none"
+      stroke="#b38a58"
+      stroke-width="5"/>
+
+    <path d="M50 5L74 46L26 46Z
+      M26 18L74 18L50 59Z
+      M23 32H77M50 5V59"
+      fill="none"
+      stroke="#cbb797"
+      stroke-width="1.5"/>
+
+    <circle cx="50" cy="32"
+      r="5" fill="#638e91"/>
+
+    <path d="M30 51V73
+      M50 59V83
+      M70 51V73"
+      stroke="#bca17a"/>
+
+    <path d="M30 67Q12 80 30 94
+      Q44 80 30 67
+      M50 76Q34 88 50 99
+      Q66 88 50 76
+      M70 67Q54 80 70 94
+      Q86 80 70 67"
+      fill="#ddd0b5"/>
+
+  `,
+
+  fountainPen: `
+
+    <g transform="rotate(35 50 50)">
+
+      <rect x="43" y="8"
+        width="14" height="69"
+        rx="6"
+        fill="#191817"
+        stroke="#534b40"/>
+
+      <rect x="43" y="22"
+        width="14" height="4"
+        fill="#c5a064"/>
+
+      <rect x="43" y="68"
+        width="14" height="5"
+        fill="#c5a064"/>
+
+      <path d="M46 77H54L50 96Z"
+        fill="#d6b775"/>
+
+      <path d="M50 80V94"
+        stroke="#665032"/>
+
+      <path d="M57 15Q65 15 62 38"
+        fill="none"
+        stroke="#d1af70"
+        stroke-width="3"/>
+
+      <path d="M46 30V63"
+        stroke="#736d60"
+        opacity=".6"/>
+
+    </g>
+
+  `
+
+};
+
+Object.assign(names, {
+
+  silverButton: 'Silver button',
+  oldCoin: 'Old coin',
+  littleKey: 'Little key',
+  blueBead: 'Blue glass bead',
+  lipstick: 'Vintage red lipstick',
+  dreamcatcher: 'Dreamcatcher',
+  fountainPen: 'Black and gold fountain pen'
+
+});
+
+const oldObjectArt = objectArt;
+
+objectArt = function(id) {
+
+  return guestGifts[id] || oldObjectArt(id);
+
+};
+
+
+/* REMOVE OLD LETTER FORM */
+
+const oldLetterForm = $('letterForm');
+
+if (oldLetterForm) {
+  oldLetterForm.style.display = 'none';
+}
+
+
+/* CREATE GUESTBOOK FORM */
+
+const guestForm = document.createElement('form');
+
+guestForm.id = 'guestbookForm';
+guestForm.hidden = true;
+
+guestForm.innerHTML = `
+
+  <input
+    id="guestbookName"
+    type="text"
+    placeholder="Your name"
+    maxlength="60"
+    autocomplete="off"
+    required>
+
+  <button type="submit">
+    Sign the guestbook
+  </button>
+
+`;
+
+$('help').after(guestForm);
+
+
+/* GUESTBOOK CLOSEUP */
+
+function openGuestbook() {
+
+  show('guestbook', `
+
+    <rect width="600" height="400"
+      fill="url(#wood)"/>
+
+    <rect x="65" y="40"
+      width="470" height="320"
+      rx="8"
+      fill="#54252c"
+      stroke="#281417"
+      stroke-width="8"
+      filter="url(#shadow)"/>
+
+    <rect x="80" y="52"
+      width="440" height="296"
+      fill="#b99d73"/>
+
+    <path d="M300 65
+      Q205 35 88 65
+      V335
+      Q205 310 300 340Z"
+      fill="#ded0ad"
+      stroke="#9d8864"/>
+
+    <path d="M300 65
+      Q395 35 512 65
+      V335
+      Q395 310 300 340Z"
+      fill="#e3d5b6"
+      stroke="#9d8864"/>
+
+    <path d="M300 65V340"
+      stroke="#806a4c"
+      stroke-width="3"/>
+
+    <text x="195" y="110"
+      text-anchor="middle"
+      font-family="Georgia"
+      font-size="21"
+      font-style="italic"
+      fill="#6b4838">
+      Guestbook
+    </text>
+
+    ${Array.from({length:9},(_,i)=>`
+
+      <path d="M110 ${145+i*19}
+        H275
+        M325 ${145+i*19}
+        H490"
+        stroke="#ad9877"
+        opacity=".6"/>
+
+    `).join('')}
+
+    <text x="408" y="110"
+      text-anchor="middle"
+      font-family="Georgia"
+      font-size="15"
+      font-style="italic"
+      fill="#6b4838">
+      Visitors
+    </text>
+
+    <path d="M95 65L125 65L95 95Z
+      M505 65L475 65L505 95Z
+      M95 335L125 335L95 305Z
+      M505 335L475 335L505 305Z"
+      fill="url(#gold)"/>
+
+  `,
+
+  'Who has come to visit?',
+  'Write your name in the guestbook.'
+
+  );
+
+  guestForm.hidden = false;
+
+}
+
+
+/* PERSONALISED DRAWER */
+
+async function openGiftDrawer(gifts,message) {
+
+  busy = true;
+  guestForm.hidden = true;
+
+  show('guestGifts', `
+
+    <rect width="600" height="400"
+      fill="url(#wall)"/>
+
+    <rect x="70" y="45"
+      width="460" height="310"
+      fill="url(#wood)"
+      stroke="#382317"
+      stroke-width="8"
+      filter="url(#shadow)"/>
+
+    <rect x="95" y="70"
+      width="410" height="245"
+      fill="#421a24"
+      stroke="url(#gold)"
+      stroke-width="5"/>
+
+    <rect x="108" y="83"
+      width="384" height="219"
+      fill="url(#velvet)"/>
+
+    ${gifts.map((gift,i)=>{
+
+      const spacing = 370/gifts.length;
+
+      const x =
+        115 + spacing*i +
+        (spacing-85)/2;
+
+      return `
+
+        <g id="gift_${gift}"
+          transform="translate(${x} 145)"
+          filter="url(#shadow)">
+
+          <svg width="85"
+            height="100"
+            viewBox="0 0 100 100">
+
+            ${guestGifts[gift]}
+
+          </svg>
+
+        </g>
+
+      `;
+
+    }).join('')}
+
+    <g id="guestDrawerFront"
+      class="giftDrawer">
+
+      <rect x="85" y="65"
+        width="430" height="250"
+        fill="url(#wood)"
+        stroke="#3b2517"
+        stroke-width="7"/>
+
+      <rect x="105" y="85"
+        width="390" height="210"
+        fill="none"
+        stroke="url(#gold)"
+        stroke-width="3"/>
+
+      <ellipse cx="300" cy="185"
+        rx="45" ry="18"
+        fill="url(#gold)"/>
+
+      <path d="M270 185Q300 225 330 185"
+        fill="none"
+        stroke="#bc9555"
+        stroke-width="8"/>
+
+    </g>
+
+  `,
+
+  '',
+  ''
+
+  );
+
+  $('back').hidden = true;
+
+  await wait(400);
+
+  noise(1.4,.025);
+
+  $('guestDrawerFront')
+    .classList.add('openDrawer');
+
+  await wait(1900);
+
+  say(message);
+
+  help('Tap each gift to collect it.');
+
+  busy = false;
+
+  $('back').hidden = false;
+
+  let remaining = gifts.length;
+
+  gifts.forEach(gift => {
+
+    clickObject('gift_'+gift,()=>{
+
+      inventory.add(gift);
+
+      $('gift_'+gift).style.display = 'none';
+
+      drawInventory();
+
+      remaining--;
+
+      if (remaining === 0) {
+
+        help('Your gifts are in your inventory.');
+
+      } else {
+
+        help('Tap the remaining gifts to collect them.');
+
+      }
+
+    });
+
+  });
+
+}
+
+
+/* RECOGNISE VISITORS */
+
+guestForm.onsubmit = function(event) {
+
+  event.preventDefault();
+
+  if (busy) return;
+
+  const enteredName =
+    $('guestbookName').value.trim();
+
+  if (!enteredName) return;
+
+  const visitor =
+    enteredName.toLowerCase();
+
+  try {
+
+    localStorage.setItem(
+      'residenceVisitor',
+      enteredName
+    );
+
+  } catch(e) {}
+
+  guestForm.hidden = true;
+
+  if (
+    visitor === 'madeline' ||
+    visitor === 'maddy'
+  ) {
+
+    openGiftDrawer(
+
+      [
+        'silverButton',
+        'oldCoin',
+        'littleKey',
+        'blueBead'
+      ],
+
+      'Here are some trinkets from a crow.'
+
+    );
+
+  } else if (visitor === 'alicia') {
+
+    openGiftDrawer(
+
+      ['lipstick','dreamcatcher'],
+
+      'These are for you.'
+
+    );
+
+  } else if (visitor.startsWith('d')) {
+
+    openGiftDrawer(
+
+      ['fountainPen'],
+
+      'Something for you to write with.'
+
+    );
+
+  } else {
+
+    say('How lovely of you to visit.');
+
+    help('');
+
+  }
+
+};
+
+
+/* REPLACE ENVELOPE IN PARLOUR */
+
+const oldRoom = room;
+
+room = function() {
+
+  oldRoom();
+
+  guestForm.hidden = true;
+
+  const envelope = $('letterDesk');
+
+  if (envelope) {
+    envelope.remove();
+  }
+
+  const svg =
+    $('scene').querySelector('svg');
+
+  if (!svg) return;
+
+  const book = document.createElementNS(
+    'http://www.w3.org/2000/svg',
+    'g'
+  );
+
+  book.id = 'guestbookDisplay';
+
+  book.setAttribute(
+    'transform',
+    'translate(160 335)'
+  );
+
+  book.innerHTML = `
+
+    <rect x="-8" y="22"
+      width="95" height="15"
+      fill="url(#wood)"
+      stroke="#392519"/>
+
+    <path d="M0 35V62M78 35V62"
+      stroke="#513521"
+      stroke-width="7"/>
+
+    <g transform="rotate(-8 38 10)"
+      filter="url(#shadow)">
+
+      <rect x="0" y="-15"
+        width="76" height="44"
+        rx="3"
+        fill="#3c1921"/>
+
+      <rect x="5" y="-10"
+        width="70" height="35"
+        fill="#d3bd94"/>
+
+      <rect x="0" y="-18"
+        width="76" height="39"
+        rx="3"
+        fill="#71303c"
+        stroke="#38151d"
+        stroke-width="2"/>
+
+      <rect x="8" y="-12"
+        width="60" height="27"
+        fill="none"
+        stroke="#ba9355"
+        stroke-width="1"/>
+
+      <path d="M0 -18H12L0 -6Z
+        M76 -18H64L76 -6Z
+        M0 21H12L0 9Z
+        M76 21H64L76 9Z"
+        fill="url(#gold)"/>
+
+      <text x="38" y="4"
+        text-anchor="middle"
+        font-family="Georgia"
+        font-size="8"
+        fill="#d6b777">
+        GUESTBOOK
+      </text>
+
+    </g>
+
+  `;
+
+  svg.appendChild(book);
+
+  clickObject(
+    'guestbookDisplay',
+    openGuestbook
+  );
+
+};
+
+
+/* HIDE GUESTBOOK WHEN LEAVING A SCENE */
+
+const oldShow = show;
+
+show = function(...args) {
+
+  guestForm.hidden = true;
+
+  return oldShow(...args);
+
+};
+
+
+/* CLARIFY DUMBWAITER */
+
+const oldDumbwaiter = dumbwaiter;
+
+dumbwaiter = function() {
+
+  oldDumbwaiter();
+
+  help(
+    'Choose an object from your inventory, ' +
+    'then tap the brass handle. ' +
+    'The dumbwaiter will return a different object. ' +
+    'Tap it to collect it.'
+  );
+
+};
+
+})();
+
+</script>
 </body>
 </html>
