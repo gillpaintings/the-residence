@@ -1,0 +1,327 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<meta name="robots" content="noindex, nofollow">
+
+<title>The Residence</title>
+
+<style>
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: #151610;
+  color: #c9bea6;
+  font-family: Georgia, serif;
+}
+
+.room {
+  display: none;
+  min-height: 100svh;
+  padding: 35px 20px;
+  text-align: center;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.room.active {
+  display: flex;
+  animation: appear 2s ease;
+}
+
+@keyframes appear {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.painting {
+  position: relative;
+  width: min(100%, 460px);
+}
+
+.painting img {
+  width: 100%;
+  display: block;
+}
+
+h1 {
+  font-size: 17px;
+  font-weight: normal;
+  letter-spacing: 4px;
+  margin: 25px 0 10px;
+}
+
+p {
+  font-size: 13px;
+  font-style: italic;
+  line-height: 1.8;
+  opacity: 0.8;
+}
+
+input, textarea {
+  background: transparent;
+  border: 1px solid #615b4a;
+  color: #d6cbb4;
+  padding: 12px;
+  font-family: Georgia, serif;
+  outline: none;
+  width: 240px;
+  text-align: center;
+}
+
+textarea {
+  width: min(100%, 320px);
+  height: 160px;
+  text-align: left;
+  resize: vertical;
+}
+
+button {
+  background: transparent;
+  border: none;
+  color: #bcb098;
+  font-family: Georgia, serif;
+  font-size: 13px;
+  font-style: italic;
+  padding: 15px;
+  cursor: pointer;
+}
+
+button:hover {
+  color: #fff1cb;
+}
+
+.hotspot {
+  position: absolute;
+  padding: 0;
+  cursor: pointer;
+}
+
+.hotspot:hover {
+  background: rgba(220, 190, 130, 0.05);
+}
+
+.door {
+  top: 3%;
+  left: 56%;
+  width: 40%;
+  height: 58%;
+}
+
+#error {
+  color: #a38a7e;
+  min-height: 24px;
+}
+
+.small {
+  font-size: 10px;
+  letter-spacing: 2px;
+  opacity: 0.4;
+}
+
+</style>
+</head>
+
+<body>
+
+<!-- THE ENTRANCE -->
+
+<section id="entrance" class="room active">
+
+  <div class="painting">
+    <img src="entrance.jpg" alt="A quiet staircase and closed door">
+
+    <button class="hotspot door"
+      aria-label="Knock on the door"
+      onclick="document.getElementById('password').focus()">
+    </button>
+  </div>
+
+  <h1>THE RESIDENCE</h1>
+
+  <p>Someone lives here.</p>
+
+  <input
+    id="password"
+    type="password"
+    placeholder="The secret word"
+    autocomplete="off">
+
+  <button onclick="enterHouse()">
+    Knock three times
+  </button>
+
+  <p id="error"></p>
+
+  <span class="small">PRIVATE RESIDENCE</span>
+
+</section>
+
+
+<!-- THE PARLOUR -->
+
+<section id="parlour" class="room">
+
+  <div class="painting">
+    <img src="parlour.jpg" alt="The little resident">
+  </div>
+
+  <p>Oh, it's you.</p>
+
+  <button onclick="showRoom('desk')">
+    Leave a letter
+  </button>
+
+  <button onclick="playMusic()">
+    Wind the music box
+  </button>
+
+  <button onclick="leaveHouse()">
+    Take your leave
+  </button>
+
+</section>
+
+
+<!-- THE WRITING DESK -->
+
+<section id="desk" class="room">
+
+  <div class="painting">
+    <img src="desk.jpg" alt="An old writing desk">
+  </div>
+
+  <h1>CORRESPONDENCE</h1>
+
+  <p>Letters may be left here.</p>
+
+  <input id="visitor" placeholder="Your name">
+
+  <br>
+
+  <textarea
+    id="letter"
+    placeholder="Dear little nobody...">
+  </textarea>
+
+  <button onclick="sendLetter()">
+    Seal the envelope
+  </button>
+
+  <button onclick="showRoom('parlour')">
+    Return to the parlour
+  </button>
+
+</section>
+
+
+<audio id="music" src="music.mp3" loop></audio>
+
+
+<script>
+
+const secretWord = "thimble";
+
+let admitted = false;
+
+function enterHouse() {
+
+  const word = document
+    .getElementById("password")
+    .value
+    .trim()
+    .toLowerCase();
+
+  if (word === secretWord) {
+
+    admitted = true;
+    document.getElementById("password").value = "";
+    document.getElementById("error").textContent = "";
+
+    showRoom("parlour");
+
+  } else {
+
+    document.getElementById("error").textContent =
+      "Nobody answers the door.";
+
+  }
+
+}
+
+function showRoom(room) {
+
+  if (room !== "entrance" && !admitted) return;
+
+  document.querySelectorAll(".room").forEach(section => {
+    section.classList.remove("active");
+  });
+
+  document.getElementById(room).classList.add("active");
+
+  window.scrollTo(0, 0);
+
+}
+
+function leaveHouse() {
+
+  admitted = false;
+  document.getElementById("music").pause();
+  showRoom("entrance");
+
+}
+
+function playMusic() {
+
+  const music = document.getElementById("music");
+
+  if (music.paused) {
+    music.play().catch(() => {
+      alert("The music box is unavailable.");
+    });
+  } else {
+    music.pause();
+  }
+
+}
+
+function sendLetter() {
+
+  const name = document.getElementById("visitor").value.trim();
+  const letter = document.getElementById("letter").value.trim();
+
+  if (!name || !letter) {
+    alert("Your letter is unfinished.");
+    return;
+  }
+
+  const subject = encodeURIComponent("A letter from " + name);
+  const body = encodeURIComponent(letter);
+
+  window.location.href =
+    "mailto:YOUR_EMAIL@example.com?subject=" +
+    subject + "&body=" + body;
+
+}
+
+document.getElementById("password")
+  .addEventListener("keydown", function(event) {
+
+    if (event.key === "Enter") {
+      enterHouse();
+    }
+
+  });
+
+</script>
+
+</body>
+</html>
