@@ -4,9 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-
-<meta name="robots" content="noindex, nofollow">
-
+<meta name="robots" content="noindex,nofollow">
 <title>The Residence</title>
 
 <style>
@@ -17,114 +15,161 @@
 
 body {
   margin: 0;
-  background: #151610;
-  color: #c9bea6;
+  background: #141310;
+  color: #c8b797;
   font-family: Georgia, serif;
-}
-
-.room {
-  display: none;
   min-height: 100svh;
-  padding: 35px 20px;
+  display: grid;
+  place-items: center;
+}
+
+main {
+  width: min(94vw, 560px);
   text-align: center;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
+  padding: 20px 0;
 }
 
-.room.active {
-  display: flex;
-  animation: appear 2s ease;
-}
-
-@keyframes appear {
-  from { opacity: 0; }
-  to { opacity: 1; }
-}
-
-.painting {
-  position: relative;
-  width: min(100%, 460px);
-}
-
-.painting img {
+svg {
   width: 100%;
   display: block;
 }
 
-h1 {
-  font-size: 17px;
-  font-weight: normal;
-  letter-spacing: 4px;
-  margin: 25px 0 10px;
-}
-
-p {
-  font-size: 13px;
-  font-style: italic;
-  line-height: 1.8;
-  opacity: 0.8;
-}
-
-input, textarea {
-  background: transparent;
-  border: 1px solid #615b4a;
-  color: #d6cbb4;
-  padding: 12px;
-  font-family: Georgia, serif;
-  outline: none;
-  width: 240px;
-  text-align: center;
-}
-
-textarea {
-  width: min(100%, 320px);
-  height: 160px;
-  text-align: left;
-  resize: vertical;
+button, input, textarea {
+  font: inherit;
+  color: inherit;
+  background: #211e19;
+  border: 1px solid #76674d;
+  padding: 10px;
+  margin: 5px;
+  border-radius: 0;
 }
 
 button {
-  background: transparent;
-  border: none;
-  color: #bcb098;
-  font-family: Georgia, serif;
-  font-size: 13px;
-  font-style: italic;
-  padding: 15px;
   cursor: pointer;
+  font-size: 13px;
 }
 
 button:hover {
-  color: #fff1cb;
+  color: #fff0cc;
 }
 
-.hotspot {
-  position: absolute;
-  padding: 0;
+input, textarea {
+  max-width: 90%;
+}
+
+textarea {
+  width: 90%;
+  height: 120px;
+}
+
+p {
+  font-style: italic;
+  font-size: 14px;
+  min-height: 22px;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+.scene {
+  display: none;
+}
+
+.scene.active {
+  display: block;
+}
+
+.curtain {
+  transition: transform 1.5s ease-in-out;
+}
+
+.closed #left {
+  transform: translateX(115px);
+}
+
+.closed #right {
+  transform: translateX(-115px);
+}
+
+#puppet {
+  transform-origin: 180px 100px;
+  animation: sway 5s ease-in-out infinite;
+}
+
+@keyframes sway {
+  0%, 100% { transform: rotate(-1.5deg); }
+  50% { transform: rotate(1.5deg); }
+}
+
+.blink {
+  animation: blink 7s infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+@keyframes blink {
+  0%, 94%, 100% { transform: scaleY(1); }
+  96%, 98% { transform: scaleY(.08); }
+}
+
+#door {
   cursor: pointer;
 }
 
-.hotspot:hover {
-  background: rgba(220, 190, 130, 0.05);
+#speech {
+  opacity: 0;
+  transition: opacity 1.2s;
+  pointer-events: none;
 }
 
-.door {
-  top: 3%;
-  left: 56%;
-  width: 40%;
-  height: 58%;
+#speech.visible {
+  opacity: 1;
 }
 
-#error {
-  color: #a38a7e;
-  min-height: 24px;
+#waveArm {
+  transform-origin: 196px 164px;
 }
 
-.small {
+.waving #waveArm {
+  animation: wave .65s ease-in-out 4 alternate;
+}
+
+@keyframes wave {
+  from { transform: rotate(-105deg); }
+  to { transform: rotate(-145deg); }
+}
+
+#seal {
+  transition: transform .8s;
+  transform-origin: 180px 140px;
+  transform: scale(0);
+}
+
+#envelope.sealed #seal {
+  transform: scale(1);
+}
+
+#flap {
+  transform-origin: 180px 80px;
+  transition: transform .8s;
+  transform: scaleY(-1);
+}
+
+#envelope.sealed #flap {
+  transform: scaleY(1);
+}
+
+small {
+  opacity: .6;
   font-size: 10px;
-  letter-spacing: 2px;
-  opacity: 0.4;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    transition: none !important;
+  }
 }
 
 </style>
@@ -132,194 +177,586 @@ button:hover {
 
 <body>
 
-<!-- THE ENTRANCE -->
+<main>
 
-<section id="entrance" class="room active">
+<svg id="stage" viewBox="0 0 360 320"
+aria-label="Antique puppet theatre">
 
-  <div class="painting">
-    <img src="entrance.jpg" alt="A quiet staircase and closed door">
+<defs>
 
-    <button class="hotspot door"
-      aria-label="Knock on the door"
-      onclick="document.getElementById('password').focus()">
-    </button>
-  </div>
+  <radialGradient id="wall">
+    <stop stop-color="#8c805c"/>
+    <stop offset="1" stop-color="#292b22"/>
+  </radialGradient>
 
-  <h1>THE RESIDENCE</h1>
+  <linearGradient id="velvet">
+    <stop stop-color="#281418"/>
+    <stop offset=".4" stop-color="#74383e"/>
+    <stop offset=".7" stop-color="#442026"/>
+    <stop offset="1" stop-color="#281418"/>
+  </linearGradient>
 
-  <p>Someone lives here.</p>
+  <linearGradient id="pink">
+    <stop stop-color="#70434e"/>
+    <stop offset=".5" stop-color="#b17d89"/>
+    <stop offset="1" stop-color="#69434e"/>
+  </linearGradient>
 
-  <input
-    id="password"
-    type="password"
-    placeholder="The secret word"
-    autocomplete="off">
+  <filter id="grain">
+    <feTurbulence type="fractalNoise"
+    baseFrequency=".65" numOctaves="3"/>
+    <feColorMatrix type="saturate" values="0"/>
+  </filter>
 
-  <button onclick="enterHouse()">
-    Knock three times
-  </button>
+</defs>
 
-  <p id="error"></p>
+<!-- THE THEATRE -->
 
-  <span class="small">PRIVATE RESIDENCE</span>
+<rect x="8" y="8" width="344" height="304"
+fill="#39291d" stroke="#9b8052" stroke-width="3"/>
 
-</section>
+<rect x="24" y="24" width="312" height="272"
+fill="url(#wall)"/>
 
+<path d="M24 235H336V296H24Z" fill="#49392b"/>
 
-<!-- THE PARLOUR -->
+<path d="M24 255H336 M24 278H336
+M65 296L145 235 M180 296V235
+M295 296L215 235"
+stroke="#796348" opacity=".5"/>
 
-<section id="parlour" class="room">
+<!-- THE PINK DOOR -->
 
-  <div class="painting">
-    <img src="parlour.jpg" alt="The little resident">
-  </div>
+<g id="entrance" class="scene active">
 
-  <p>Oh, it's you.</p>
+<g id="door" role="button" tabindex="0"
+aria-label="Knock on the door">
 
-  <button onclick="showRoom('desk')">
-    Leave a letter
-  </button>
+<rect x="124" y="66" width="112" height="174"
+fill="#30271f" stroke="#8c7654" stroke-width="5"/>
 
-  <button onclick="playMusic()">
-    Wind the music box
-  </button>
+<rect x="132" y="74" width="96" height="164"
+fill="url(#pink)"/>
 
-  <button onclick="leaveHouse()">
-    Take your leave
-  </button>
+<rect x="143" y="86" width="74" height="97"
+fill="#29332e" stroke="#68434e" stroke-width="5"/>
 
-</section>
+<path d="M147 90H212L147 160Z"
+fill="#c5c2ae" opacity=".12"/>
 
+<rect x="143" y="198" width="74" height="30"
+fill="none" stroke="#714852" stroke-width="3"/>
 
-<!-- THE WRITING DESK -->
+<circle cx="144" cy="190" r="5" fill="#c6a46a"/>
 
-<section id="desk" class="room">
+</g>
+</g>
 
-  <div class="painting">
-    <img src="desk.jpg" alt="An old writing desk">
-  </div>
+<!-- GILL THE CLOWN -->
 
-  <h1>CORRESPONDENCE</h1>
+<g id="parlour" class="scene">
 
-  <p>Letters may be left here.</p>
+<ellipse cx="180" cy="246" rx="45" ry="8"
+fill="#181610" opacity=".6"/>
 
-  <input id="visitor" placeholder="Your name">
+<!-- Marionette strings -->
 
-  <br>
+<path d="M180 25V105 M149 25V198 M211 25V198"
+stroke="#b5a58b" stroke-width=".6"/>
 
-  <textarea
-    id="letter"
-    placeholder="Dear little nobody...">
-  </textarea>
+<g id="puppet">
 
-  <button onclick="sendLetter()">
-    Seal the envelope
-  </button>
+<!-- Legs and shoes -->
 
-  <button onclick="showRoom('parlour')">
-    Return to the parlour
-  </button>
+<path d="M165 205L159 237L174 240L180 213
+L187 240L201 237L195 205Z"
+fill="#b9aa8e" stroke="#514a3b"/>
 
-</section>
+<ellipse cx="165" cy="240" rx="11" ry="5"
+fill="#322b26"/>
 
+<ellipse cx="195" cy="240" rx="11" ry="5"
+fill="#322b26"/>
 
-<audio id="music" src="music.mp3" loop></audio>
+<!-- Left arm -->
 
+<path d="M164 164Q150 182 145 199
+L154 205L169 185"
+fill="#c8b99c" stroke="#756b55"/>
+
+<circle cx="149" cy="203" r="6" fill="#d7bca1"/>
+
+<!-- Waving arm -->
+
+<g id="waveArm">
+
+<path d="M196 164Q210 182 215 199
+L206 205L191 185"
+fill="#c8b99c" stroke="#756b55"/>
+
+<circle cx="211" cy="203" r="6" fill="#d7bca1"/>
+
+</g>
+
+<!-- Clown costume -->
+
+<path d="M164 160Q180 154 196 160
+L201 211Q180 220 159 211Z"
+fill="#d3c4a6" stroke="#7f725b"/>
+
+<circle cx="180" cy="185" r="5" fill="#41362f"/>
+<circle cx="180" cy="201" r="5" fill="#41362f"/>
+
+<!-- Ruffled collar -->
+
+<path d="M150 159L158 151L166 157L174 151
+L182 158L190 151L198 157L209 159
+L201 174L190 168L180 176L170 168L159 174Z"
+fill="#dfd1b6" stroke="#85765e"/>
+
+<!-- Black bob haircut -->
+
+<path d="M151 121Q150 92 180 92
+Q211 92 210 121L214 151
+Q201 159 192 150H168
+Q158 159 146 151Z"
+fill="#302923"/>
+
+<!-- Porcelain face -->
+
+<ellipse cx="180" cy="130" rx="24" ry="28"
+fill="#dcc3a8"/>
+
+<!-- Fringe -->
+
+<path d="M155 122Q150 99 180 99
+Q207 99 205 122L195 117L187 121
+L180 116L171 121L164 117Z"
+fill="#302923"/>
+
+<!-- Blinking eyes -->
+
+<g class="blink" fill="#493c35">
+
+<ellipse cx="169" cy="130" rx="4" ry="5"/>
+<ellipse cx="191" cy="130" rx="4" ry="5"/>
+
+<circle cx="170" cy="128" r="1.3" fill="#eee1c6"/>
+<circle cx="192" cy="128" r="1.3" fill="#eee1c6"/>
+
+</g>
+
+<!-- Rosy cheeks -->
+
+<ellipse cx="164" cy="141" rx="6" ry="3"
+fill="#bc7773"/>
+
+<ellipse cx="196" cy="141" rx="6" ry="3"
+fill="#bc7773"/>
+
+<!-- Painted clown tears -->
+
+<path d="M169 137L166 145L172 141Z
+M191 137L194 145L188 141Z"
+fill="#4d4440"/>
+
+<!-- Mouth -->
+
+<path d="M175 148Q180 144 185 148
+Q180 151 175 148"
+fill="#98534e"/>
+
+<!-- Little clown hat -->
+
+<path d="M155 104L179 54L204 104Z"
+fill="#c4b69b" stroke="#766951"/>
+
+<circle cx="179" cy="54" r="7" fill="#633e42"/>
+<circle cx="179" cy="87" r="5" fill="#633e42"/>
+
+</g>
+</g>
+
+<!-- CORRESPONDENCE ROOM -->
+
+<g id="desk" class="scene">
+
+<rect x="78" y="195" width="204" height="45"
+fill="#503328" stroke="#96734d"/>
+
+<path d="M90 240V280 M270 240V280"
+stroke="#503328" stroke-width="12"/>
+
+<g id="envelope">
+
+<rect x="105" y="80" width="150" height="100"
+fill="#c7b18b" stroke="#79664c"/>
+
+<path d="M105 180L180 115L255 180"
+fill="#d8c5a2" stroke="#927b5b"/>
+
+<path id="flap" d="M105 80L180 140L255 80Z"
+fill="#dfcba8" stroke="#927b5b"/>
+
+<g id="seal">
+
+<circle cx="180" cy="140" r="12"
+fill="#793b3e" stroke="#502326"/>
+
+<text x="180" y="145" text-anchor="middle"
+fill="#c68c78" font-size="14">G</text>
+
+</g>
+</g>
+
+<!-- Candle -->
+
+<rect x="270" y="151" width="8" height="44"
+fill="#d7c4a0"/>
+
+<path d="M274 150Q265 141 274 127
+Q283 142 274 150"
+fill="#e8b76b"/>
+
+</g>
+
+<!-- SPEECH BUBBLE -->
+
+<g id="speech" aria-hidden="true">
+
+<path d="M88 30H272Q280 30 280 38V61
+Q280 69 272 69H222L209 81L210 69H88
+Q80 69 80 61V38Q80 30 88 30Z"
+fill="#d8c8a8" stroke="#79664d"/>
+
+<text id="speechText" x="180" y="53"
+text-anchor="middle"
+font-family="Georgia"
+font-size="12"
+fill="#49382d"></text>
+
+</g>
+
+<!-- VELVET CURTAINS -->
+
+<g pointer-events="none">
+
+<path id="left" class="curtain"
+d="M24 24H110Q92 90 55 142L65 296H24Z"
+fill="url(#velvet)" stroke="#98704e"/>
+
+<path id="right" class="curtain"
+d="M336 24H250Q268 90 305 142L295 296H336Z"
+fill="url(#velvet)" stroke="#98704e"/>
+
+<path d="M24 24Q76 84 128 24
+Q180 84 232 24Q284 84 336 24V14H24Z"
+fill="url(#velvet)" stroke="#98704e"/>
+
+<rect x="8" y="8" width="344" height="304"
+filter="url(#grain)" opacity=".065"/>
+
+</g>
+
+</svg>
+
+<!-- VISITOR INTERFACE -->
+
+<p id="line" aria-live="polite">Knock three times.</p>
+
+<button id="knock">Knock</button>
+
+<form id="entry" hidden>
+
+<input id="word" type="password"
+placeholder="The secret word"
+aria-label="Secret word" required>
+
+<button>Enter</button>
+
+</form>
+
+<div id="inside" hidden>
+
+<button id="write">Write me a letter</button>
+
+<button id="music">Wind my music box</button>
+
+<button id="leave">Come back another day</button>
+
+</div>
+
+<form id="letter" hidden>
+
+<input id="name" placeholder="Your name"
+aria-label="Your name" required>
+
+<textarea id="message"
+placeholder="Dear Gill..."
+aria-label="Your letter" required></textarea>
+
+<br>
+
+<button>Seal the envelope</button>
+
+<button type="button" id="back">Return</button>
+
+<br>
+
+<small>Prototype: letters are not delivered.</small>
+
+</form>
+
+</main>
 
 <script>
 
-const secretWord = "thimble";
+const $ = id => document.getElementById(id);
 
-let admitted = false;
+let knocks = 0;
+let busy = false;
+let ctx;
+let dialogueTimer;
 
-function enterHouse() {
+const secret = "thimble";
 
-  const word = document
-    .getElementById("password")
-    .value
-    .trim()
-    .toLowerCase();
+// SOUND EFFECTS
 
-  if (word === secretWord) {
+function tone(f, t, d = .2, type = "sine", vol = .09) {
 
-    admitted = true;
-    document.getElementById("password").value = "";
-    document.getElementById("error").textContent = "";
+  try {
 
-    showRoom("parlour");
+    ctx ??= new (
+      window.AudioContext ||
+      window.webkitAudioContext
+    )();
 
-  } else {
+    ctx.resume();
 
-    document.getElementById("error").textContent =
-      "Nobody answers the door.";
+    let o = ctx.createOscillator();
+    let g = ctx.createGain();
+
+    o.type = type;
+    o.frequency.value = f;
+
+    g.gain.setValueAtTime(vol, ctx.currentTime + t);
+
+    g.gain.exponentialRampToValueAtTime(
+      .001, ctx.currentTime + t + d
+    );
+
+    o.connect(g);
+    g.connect(ctx.destination);
+
+    o.start(ctx.currentTime + t);
+    o.stop(ctx.currentTime + t + d);
+
+  } catch(e) {}
+
+}
+
+// KNOCKING ON THE DOOR
+
+function knock() {
+
+  if (busy || knocks >= 3) return;
+
+  knocks++;
+
+  tone(95, 0, .13, "triangle", .15);
+
+  $("door").animate([
+    {transform: "translateX(0)"},
+    {transform: "translateX(2px)"},
+    {transform: "translateX(0)"}
+  ], 160);
+
+  $("line").textContent = [
+    "",
+    "Again.",
+    "Once more.",
+    "Who is it?"
+  ][knocks];
+
+  if (knocks === 3) {
+
+    $("entry").hidden = false;
+    $("knock").hidden = true;
+    $("word").focus();
 
   }
 
 }
 
-function showRoom(room) {
+$("door").onclick = knock;
+$("knock").onclick = knock;
 
-  if (room !== "entrance" && !admitted) return;
+$("door").onkeydown = e => {
 
-  document.querySelectorAll(".room").forEach(section => {
-    section.classList.remove("active");
-  });
+  if (e.key === "Enter" || e.key === " ") {
+    e.preventDefault();
+    knock();
+  }
 
-  document.getElementById(room).classList.add("active");
+};
 
-  window.scrollTo(0, 0);
+// GILL SPEAKS
+
+function say(message) {
+
+  $("speechText").textContent = message;
+
+  $("speech").classList.add("visible");
+
+  $("line").textContent = message;
 
 }
 
-function leaveHouse() {
+// CHANGE SCENES
 
-  admitted = false;
-  document.getElementById("music").pause();
-  showRoom("entrance");
+function scene(id, line) {
 
-}
+  if (busy) return;
 
-function playMusic() {
+  busy = true;
 
-  const music = document.getElementById("music");
+  clearTimeout(dialogueTimer);
 
-  if (music.paused) {
-    music.play().catch(() => {
-      alert("The music box is unavailable.");
+  $("speech").classList.remove("visible");
+  $("puppet").classList.remove("waving");
+
+  $("stage").classList.add("closed");
+
+  setTimeout(() => {
+
+    document.querySelectorAll(".scene").forEach(s => {
+      s.classList.toggle("active", s.id === id);
     });
-  } else {
-    music.pause();
-  }
 
-}
+    $("entry").hidden = true;
+    $("knock").hidden = id !== "entrance";
+    $("inside").hidden = id !== "parlour";
+    $("letter").hidden = id !== "desk";
 
-function sendLetter() {
+    $("line").textContent = line;
 
-  const name = document.getElementById("visitor").value.trim();
-  const letter = document.getElementById("letter").value.trim();
+    $("stage").classList.remove("closed");
 
-  if (!name || !letter) {
-    alert("Your letter is unfinished.");
-    return;
-  }
+    busy = false;
 
-  const subject = encodeURIComponent("A letter from " + name);
-  const body = encodeURIComponent(letter);
+    if (
+      id === "parlour" &&
+      line === "Hi. I'm Gill the clown."
+    ) {
 
-  window.location.href =
-    "mailto:YOUR_EMAIL@example.com?subject=" +
-    subject + "&body=" + body;
+      say(line);
 
-}
+      $("puppet").classList.add("waving");
 
-document.getElementById("password")
-  .addEventListener("keydown", function(event) {
+      dialogueTimer = setTimeout(() => {
 
-    if (event.key === "Enter") {
-      enterHouse();
+        say("I live here now.");
+
+      }, 4200);
+
     }
 
+  }, 1500);
+
+}
+
+// SECRET PASSCODE
+
+$("entry").onsubmit = e => {
+
+  e.preventDefault();
+
+  if (
+    $("word").value.trim().toLowerCase() === secret
+  ) {
+
+    $("word").value = "";
+
+    scene("parlour", "Hi. I'm Gill the clown.");
+
+  } else {
+
+    $("line").textContent = "Nobody answers.";
+
+  }
+
+};
+
+// WRITE A LETTER
+
+$("write").onclick = () => {
+
+  $("envelope").classList.remove("sealed");
+
+  scene("desk", "Letters may be left here.");
+
+};
+
+$("back").onclick = () => {
+
+  scene("parlour", "Stay a little longer.");
+
+};
+
+// GILL'S GOODBYE
+
+$("leave").onclick = () => {
+
+  if (busy) return;
+
+  clearTimeout(dialogueTimer);
+
+  say("Okay. I'll be here.");
+
+  $("inside").hidden = true;
+
+  busy = true;
+
+  setTimeout(() => {
+
+    busy = false;
+
+    knocks = 0;
+
+    scene("entrance", "Knock three times.");
+
+  }, 2500);
+
+};
+
+// ORIGINAL MUSIC BOX MELODY
+
+$("music").onclick = () => {
+
+  [
+    659, 523, 440, 494,
+    523, 392, 440, 330,
+    349, 440, 392, 330, 440
+  ].forEach((f, i) => {
+
+    tone(f, i * .38, .65, "sine", .06);
+
   });
+
+};
+
+// SEAL THE ENVELOPE
+
+$("letter").onsubmit = e => {
+
+  e.preventDefault();
+
+  $("envelope").classList.add("sealed");
+
+  $("line").textContent =
+    "Your envelope is sealed, but not sent.";
+
+};
 
 </script>
 
