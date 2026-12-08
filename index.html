@@ -1748,5 +1748,600 @@ $('back').onclick=()=>{
 entrance();
 
 </script>
+<style>
+
+#scene.lightFlicker{
+ animation:lightFlicker 1.4s linear;
+}
+
+@keyframes lightFlicker{
+ 0%,100%{filter:brightness(1)}
+ 12%{filter:brightness(.2)}
+ 19%{filter:brightness(.85)}
+ 32%{filter:brightness(.1)}
+ 40%{filter:brightness(1)}
+ 65%{filter:brightness(.35)}
+ 72%{filter:brightness(.9)}
+}
+
+#pendulumChain{
+ transform-origin:300px 45px;
+ transition:transform 2s ease-out;
+}
+
+#pendulumChain.swinging{
+ animation:pendulumSwing 1.4s ease-in-out infinite;
+}
+
+@keyframes pendulumSwing{
+ 0%,100%{transform:rotate(-24deg)}
+ 50%{transform:rotate(24deg)}
+}
+
+.pendulumAnswer{
+ transition:fill 1.5s,filter 1.5s;
+}
+
+.pendulumAnswer.illuminated{
+ fill:#fff1b8;
+ filter:drop-shadow(0 0 8px #e9bd65);
+}
+
+@media(prefers-reduced-motion:reduce){
+ #scene.lightFlicker{
+  animation:none;
+ }
+}
+
+</style>
+
+<script>
+
+(() => {
+
+/* PARANORMAL EVENTS */
+
+let paranormalTimer;
+
+function scheduleParanormal(){
+
+ clearTimeout(paranormalTimer);
+
+ paranormalTimer=setTimeout(()=>{
+
+  if(currentScene==='room'&&!busy){
+
+   const event=Math.random();
+
+   if(event<.45){
+
+    flickerLights();
+
+   }else if(event<.8){
+
+    slowMusic();
+
+   }
+
+  }
+
+  scheduleParanormal();
+
+ },25000+Math.random()*65000);
+
+}
+
+
+/* OCCASIONAL FLICKERING LIGHTS */
+
+function flickerLights(){
+
+ const roomScene=$('scene');
+
+ roomScene.classList.remove('lightFlicker');
+
+ void roomScene.offsetWidth;
+
+ roomScene.classList.add('lightFlicker');
+
+ setTimeout(()=>{
+
+  roomScene.classList.remove('lightFlicker');
+
+ },1500);
+
+}
+
+
+/* MUSIC OCCASIONALLY SLOWS */
+
+let slowing=false;
+
+async function slowMusic(){
+
+ const music=$('music');
+
+ if(music.paused||slowing)return;
+
+ slowing=true;
+
+ if('preservesPitch' in music){
+  music.preservesPitch=false;
+ }
+
+ if('webkitPreservesPitch' in music){
+  music.webkitPreservesPitch=false;
+ }
+
+ try{
+
+  for(let i=0;i<=10;i++){
+
+   if(music.paused||
+      currentScene==='entrance')break;
+
+   music.playbackRate=1-i*.025;
+
+   await wait(150);
+
+  }
+
+  await wait(3500);
+
+  for(let i=0;i<=10;i++){
+
+   if(music.paused||
+      currentScene==='entrance')break;
+
+   music.playbackRate=.75+i*.025;
+
+   await wait(150);
+
+  }
+
+ }finally{
+
+  music.playbackRate=1;
+  slowing=false;
+
+ }
+
+}
+
+
+/* TELEPHONE WARNING */
+
+const originalTelephone=telephone;
+
+telephone=function(){
+
+ if(ringing&&!absent){
+
+  say("Please don't answer it.");
+
+  help('');
+
+  return;
+
+ }
+
+ originalTelephone();
+
+};
+
+
+/* ANTIQUE PENDULUM IN PARLOUR */
+
+const originalRoom=room;
+
+room=function(){
+
+ originalRoom();
+
+ const svg=$('scene').querySelector('svg');
+
+ if(!svg)return;
+
+ const display=document.createElementNS(
+  'http://www.w3.org/2000/svg',
+  'g'
+ );
+
+ display.id='pendulumDisplay';
+
+ display.setAttribute(
+  'transform',
+  'translate(66 304)'
+ );
+
+ display.innerHTML=`
+
+ <g filter="url(#shadow)">
+
+  <ellipse cx="47" cy="56"
+   rx="45" ry="11"
+   fill="#21140d"/>
+
+  <ellipse cx="47" cy="51"
+   rx="43" ry="11"
+   fill="url(#wood)"
+   stroke="#997044"
+   stroke-width="2"/>
+
+  <path d="M15 59L10 88
+   M78 59L84 88"
+   stroke="#513421"
+   stroke-width="7"/>
+
+  <ellipse cx="44" cy="46"
+   rx="32" ry="8"
+   fill="#c5b18a"
+   stroke="#80633b"/>
+
+  <ellipse cx="73" cy="45"
+   rx="10" ry="4"
+   fill="url(#gold)"/>
+
+  <path d="M73 45V-15
+   Q73 -22 65 -22H44"
+   stroke="url(#gold)"
+   stroke-width="4"
+   fill="none"/>
+
+  <path d="M44 -22V19"
+   stroke="#c9ad77"
+   stroke-width="1.2"/>
+
+  <path d="M44 17L51 27
+   L44 39L37 27Z"
+   fill="#bdb5a5"
+   stroke="#806e55"/>
+
+  <path d="M44 17V39L51 27Z"
+   fill="#e6dac3"
+   opacity=".7"/>
+
+ </g>
+
+ `;
+
+ svg.appendChild(display);
+
+ hot('pendulumDisplay',pendulum);
+
+};
+
+
+/* PENDULUM CLOSEUP */
+
+function pendulum(){
+
+ show('pendulum',`
+
+ <defs>
+
+  <radialGradient id="pendulumIvory">
+
+   <stop stop-color="#e2d3b0"/>
+
+   <stop offset="1"
+    stop-color="#9b8057"/>
+
+  </radialGradient>
+
+  <linearGradient id="pendulumCrystal">
+
+   <stop stop-color="#706b76"/>
+
+   <stop offset=".35"
+    stop-color="#e3d9cb"/>
+
+   <stop offset=".6"
+    stop-color="#aaa1b2"/>
+
+   <stop offset="1"
+    stop-color="#504952"/>
+
+  </linearGradient>
+
+ </defs>
+
+ <rect width="600"
+  height="400"
+  fill="#251914"/>
+
+ <rect y="110"
+  width="600"
+  height="290"
+  fill="url(#wood)"/>
+
+ <ellipse cx="300" cy="255"
+  rx="238" ry="130"
+  fill="#100906"
+  opacity=".6"/>
+
+ <!-- Ivory board -->
+
+ <ellipse cx="300" cy="240"
+  rx="225" ry="120"
+  fill="url(#pendulumIvory)"
+  stroke="#765331"
+  stroke-width="7"/>
+
+ <ellipse cx="300" cy="240"
+  rx="212" ry="108"
+  fill="none"
+  stroke="#80623c"
+  stroke-width="2"/>
+
+ <ellipse cx="300" cy="240"
+  rx="195" ry="94"
+  fill="none"
+  stroke="#80623c"
+  stroke-width="1"/>
+
+ <ellipse cx="300" cy="240"
+  rx="110" ry="58"
+  fill="none"
+  stroke="#967951"
+  stroke-dasharray="3 5"/>
+
+ <!-- Engraved markings -->
+
+ ${Array.from({length:48},(_,i)=>{
+
+  const angle=i*Math.PI/24;
+
+  return `
+
+   <path d="M${300+Math.cos(angle)*200}
+    ${240+Math.sin(angle)*100}
+    L${300+Math.cos(angle)*207}
+    ${240+Math.sin(angle)*105}"
+
+    stroke="#755936"
+    stroke-width="${i%4===0?2:1}"/>
+
+  `;
+
+ }).join('')}
+
+ <!-- Decorative stars -->
+
+ <g fill="#80633f">
+
+  <path d="M300 300L304 311
+   L315 315L304 319
+   L300 330L296 319
+   L285 315L296 311Z"/>
+
+  <path d="M300 145L304 156
+   L315 160L304 164
+   L300 175L296 164
+   L285 160L296 156Z"/>
+
+ </g>
+
+ <!-- Answers -->
+
+ <text id="pendulumYes"
+  class="pendulumAnswer"
+  x="170" y="252"
+  text-anchor="middle"
+  font-family="Georgia"
+  font-size="32"
+  fill="#63482d">
+
+  YES
+
+ </text>
+
+ <text id="pendulumNo"
+  class="pendulumAnswer"
+  x="430" y="252"
+  text-anchor="middle"
+  font-family="Georgia"
+  font-size="32"
+  fill="#63482d">
+
+  NO
+
+ </text>
+
+ <!-- Brass stand -->
+
+ <ellipse cx="500" cy="280"
+  rx="40" ry="14"
+  fill="#322016"
+  opacity=".6"/>
+
+ <ellipse cx="500" cy="271"
+  rx="38" ry="12"
+  fill="url(#gold)"
+  stroke="#70502d"
+  stroke-width="2"/>
+
+ <path d="M500 265V65
+  Q500 45 480 45H300"
+  stroke="url(#gold)"
+  stroke-width="11"
+  fill="none"/>
+
+ <path d="M496 255V65
+  Q496 49 480 49H310"
+  stroke="#e0c28a"
+  stroke-width="2"
+  opacity=".5"
+  fill="none"/>
+
+ <circle cx="300" cy="45"
+  r="7"
+  fill="url(#gold)"/>
+
+ <!-- Pendulum shadow -->
+
+ <ellipse cx="300" cy="276"
+  rx="24" ry="9"
+  fill="#3d2b1b"
+  opacity=".2"/>
+
+ <!-- Moving crystal -->
+
+ <g id="pendulumChain">
+
+  <path d="M300 45V225"
+   stroke="#bfa576"
+   stroke-width="2"
+   stroke-dasharray="3 2"/>
+
+  <circle cx="300" cy="225"
+   r="5"
+   fill="url(#gold)"/>
+
+  <path d="M300 225L318 245
+   L310 268L300 280
+   L290 268L282 245Z"
+   fill="url(#pendulumCrystal)"
+   stroke="#8b7c73"
+   stroke-width="1.5"/>
+
+  <path d="M300 225L300 280
+   L318 245Z"
+   fill="#f3e7d4"
+   opacity=".4"/>
+
+  <path d="M300 225L282 245
+   L300 253Z"
+   fill="#e0d7cf"
+   opacity=".5"/>
+
+  <path d="M300 253L310 268
+   L300 280Z"
+   fill="#716879"
+   opacity=".6"/>
+
+ </g>
+
+ <!-- Invisible clickable area -->
+
+ <rect id="pendulumTouch"
+  x="75" y="25"
+  width="450" height="340"
+  fill="transparent"/>
+
+ `,
+
+ "Think of something. Don't tell me what it is.",
+
+ "Touch the pendulum when you are ready."
+
+ );
+
+ hot('pendulumTouch',swingPendulum);
+
+}
+
+
+/* RANDOM YES OR NO */
+
+async function swingPendulum(){
+
+ if(busy)return;
+
+ busy=true;
+
+ const chain=$('pendulumChain');
+
+ const yes=$('pendulumYes');
+
+ const no=$('pendulumNo');
+
+ yes.classList.remove('illuminated');
+
+ no.classList.remove('illuminated');
+
+ chain.style.transform='rotate(0deg)';
+
+ say('');
+
+ help('');
+
+ $('back').hidden=true;
+
+ await wait(900);
+
+ chain.classList.add('swinging');
+
+ sound(180,2,.015);
+
+ await wait(5600);
+
+ const answer=Math.random()<.5
+  ?'YES'
+  :'NO';
+
+ chain.classList.remove('swinging');
+
+ chain.style.transform=
+
+  answer==='YES'
+  ?'rotate(34deg)'
+  :'rotate(-34deg)';
+
+ await wait(2100);
+
+ if(answer==='YES'){
+
+  yes.classList.add('illuminated');
+
+ }else{
+
+  no.classList.add('illuminated');
+
+ }
+
+ sound(440,1,.015);
+
+ say(answer+'.');
+
+ help(
+  'Touch the pendulum to ask another question.'
+ );
+
+ busy=false;
+
+ $('back').hidden=false;
+
+}
+
+
+/* RESET MUSIC WHEN LEAVING */
+
+const originalLeave=leave;
+
+leave=async function(){
+
+ $('music').playbackRate=1;
+
+ await originalLeave();
+
+ $('music').playbackRate=1;
+
+};
+
+
+/* START PARANORMAL EVENTS */
+
+scheduleParanormal();
+
+if(currentScene==='room'){
+
+ room();
+
+}
+
+})();
+
+</script>
 </body>
 </html>
