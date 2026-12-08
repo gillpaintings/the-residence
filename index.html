@@ -2,13 +2,12 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <title>The Residence</title>
 
 <style>
-
 * {
   box-sizing: border-box;
 }
@@ -17,7 +16,7 @@ body {
   margin: 0;
   background: #141310;
   color: #c8b797;
-  font-family: Georgia, serif;
+  font: 16px Georgia, serif;
   min-height: 100svh;
   display: grid;
   place-items: center;
@@ -46,7 +45,6 @@ button, input, textarea {
 
 button {
   cursor: pointer;
-  font-size: 13px;
 }
 
 button:hover {
@@ -64,7 +62,6 @@ textarea {
 
 p {
   font-style: italic;
-  font-size: 14px;
   min-height: 22px;
 }
 
@@ -81,7 +78,8 @@ p {
 }
 
 .curtain {
-  transition: transform 1.5s ease-in-out;
+  transition: transform .85s ease-in-out;
+  transform-box: fill-box;
 }
 
 .closed #left {
@@ -93,13 +91,7 @@ p {
 }
 
 #puppet {
-  transform-origin: 180px 100px;
-  animation: sway 5s ease-in-out infinite;
-}
-
-@keyframes sway {
-  0%, 100% { transform: rotate(-1.5deg); }
-  50% { transform: rotate(1.5deg); }
+  animation: none;
 }
 
 .blink {
@@ -109,12 +101,44 @@ p {
 }
 
 @keyframes blink {
-  0%, 94%, 100% { transform: scaleY(1); }
-  96%, 98% { transform: scaleY(.08); }
+  0%, 94%, 100% {
+    transform: scaleY(1);
+  }
+  96%, 98% {
+    transform: scaleY(.08);
+  }
 }
 
-#door {
+#door, .hot {
   cursor: pointer;
+}
+
+.hot:hover {
+  filter: brightness(1.2);
+}
+
+#seal {
+  transition: transform .8s;
+  transform-origin: 180px 125px;
+  transform: scale(0);
+}
+
+#envelope.sealed #seal {
+  transform: scale(1);
+}
+
+#flap {
+  transform-origin: 180px 80px;
+  transition: transform .8s;
+  transform: scaleY(-1);
+}
+
+#envelope.sealed #flap {
+  transform: scaleY(1);
+}
+
+small {
+  opacity: .65;
 }
 
 #speech {
@@ -136,42 +160,35 @@ p {
 }
 
 @keyframes wave {
-  from { transform: rotate(-105deg); }
-  to { transform: rotate(-145deg); }
+  from {
+    transform: rotate(-105deg);
+  }
+  to {
+    transform: rotate(-145deg);
+  }
 }
 
-#seal {
-  transition: transform .8s;
-  transform-origin: 180px 140px;
-  transform: scale(0);
+#extras button {
+  font-size: 13px;
 }
 
-#envelope.sealed #seal {
-  transform: scale(1);
+#panel {
+  padding: 12px;
+  border: 1px solid #76674d;
+  background: #211e19;
+  margin: 12px 0;
 }
 
-#flap {
-  transform-origin: 180px 80px;
-  transition: transform .8s;
-  transform: scaleY(-1);
-}
-
-#envelope.sealed #flap {
-  transform: scaleY(1);
-}
-
-small {
-  opacity: .6;
-  font-size: 10px;
+#panel p {
+  min-height: 0;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  * {
+  *, *::before, *::after {
     animation: none !important;
     transition: none !important;
   }
 }
-
 </style>
 </head>
 
@@ -184,33 +201,33 @@ aria-label="Antique puppet theatre">
 
 <defs>
 
-  <radialGradient id="wall">
-    <stop stop-color="#8c805c"/>
-    <stop offset="1" stop-color="#292b22"/>
-  </radialGradient>
+<radialGradient id="wall">
+  <stop stop-color="#8c805c"/>
+  <stop offset="1" stop-color="#292b22"/>
+</radialGradient>
 
-  <linearGradient id="velvet">
-    <stop stop-color="#281418"/>
-    <stop offset=".4" stop-color="#74383e"/>
-    <stop offset=".7" stop-color="#442026"/>
-    <stop offset="1" stop-color="#281418"/>
-  </linearGradient>
+<linearGradient id="velvet">
+  <stop stop-color="#281418"/>
+  <stop offset=".4" stop-color="#74383e"/>
+  <stop offset=".7" stop-color="#442026"/>
+  <stop offset="1" stop-color="#281418"/>
+</linearGradient>
 
-  <linearGradient id="pink">
-    <stop stop-color="#70434e"/>
-    <stop offset=".5" stop-color="#b17d89"/>
-    <stop offset="1" stop-color="#69434e"/>
-  </linearGradient>
+<linearGradient id="pink">
+  <stop stop-color="#70434e"/>
+  <stop offset=".5" stop-color="#b17d89"/>
+  <stop offset="1" stop-color="#69434e"/>
+</linearGradient>
 
-  <filter id="grain">
-    <feTurbulence type="fractalNoise"
+<filter id="grain">
+  <feTurbulence type="fractalNoise"
     baseFrequency=".65" numOctaves="3"/>
-    <feColorMatrix type="saturate" values="0"/>
-  </filter>
+  <feColorMatrix type="saturate" values="0"/>
+</filter>
 
 </defs>
 
-<!-- THE THEATRE -->
+<!-- Theatre frame -->
 
 <rect x="8" y="8" width="344" height="304"
 fill="#39291d" stroke="#9b8052" stroke-width="3"/>
@@ -218,14 +235,13 @@ fill="#39291d" stroke="#9b8052" stroke-width="3"/>
 <rect x="24" y="24" width="312" height="272"
 fill="url(#wall)"/>
 
-<path d="M24 235H336V296H24Z" fill="#49392b"/>
+<path d="M24 235H336V296H24Z"
+fill="#49392b"/>
 
-<path d="M24 255H336 M24 278H336
-M65 296L145 235 M180 296V235
-M295 296L215 235"
+<path d="M24 255H336M24 278H336M65 296L145 235M180 296V235M295 296L215 235"
 stroke="#796348" opacity=".5"/>
 
-<!-- THE PINK DOOR -->
+<!-- Entrance -->
 
 <g id="entrance" class="scene active">
 
@@ -247,29 +263,92 @@ fill="#c5c2ae" opacity=".12"/>
 <rect x="143" y="198" width="74" height="30"
 fill="none" stroke="#714852" stroke-width="3"/>
 
-<circle cx="144" cy="190" r="5" fill="#c6a46a"/>
+<circle cx="144" cy="190" r="5"
+fill="#c6a46a"/>
 
 </g>
 </g>
 
-<!-- GILL THE CLOWN -->
+<!-- Gill's parlour -->
 
 <g id="parlour" class="scene">
+
+<!-- Ceiling -->
+
+<g id="ceiling" class="hot" role="button"
+tabindex="0" aria-label="Ceiling">
+
+<rect x="110" y="24" width="140" height="27"
+fill="#544a36" opacity=".45"/>
+
+</g>
+
+<!-- Chair -->
+
+<g id="chair">
+
+<rect x="145" y="112" width="70" height="108"
+rx="18" fill="#542e32"
+stroke="#9a7654" stroke-width="3"/>
+
+<rect x="140" y="200" width="80" height="22"
+rx="5" fill="#704049"/>
+
+<path d="M149 222v20m62-20v20"
+stroke="#69492e" stroke-width="5"/>
+
+</g>
+
+<!-- A very small door -->
+
+<g id="tiny" class="hot" role="button"
+tabindex="0" aria-label="A very small door">
+
+<path d="M245 235V211Q260 190 275 211V235Z"
+fill="#79505a" stroke="#ad9265" stroke-width="2"/>
+
+<circle cx="269" cy="222" r="2"
+fill="#d3b477"/>
+
+</g>
+
+<!-- Coffee table -->
+
+<g id="cup" class="hot" role="button"
+tabindex="0" aria-label="Refreshments">
+
+<rect x="75" y="205" width="50" height="6"
+fill="#8a6342"/>
+
+<path d="M80 211v30m40-30v30"
+stroke="#67452d" stroke-width="4"/>
+
+<ellipse cx="99" cy="203" rx="15" ry="3"
+fill="#b9a88b"/>
+
+<path d="M88 187h21l-3 15H91Z"
+fill="#c7b99c"/>
+
+<ellipse cx="98" cy="187" rx="10" ry="3"
+fill="#302018"/>
+
+<path d="M109 189q13-2 5 9h-6"
+fill="none" stroke="#c7b99c" stroke-width="2"/>
+
+</g>
 
 <ellipse cx="180" cy="246" rx="45" ry="8"
 fill="#181610" opacity=".6"/>
 
-<!-- Marionette strings -->
-
-<path d="M180 25V105 M149 25V198 M211 25V198"
+<path id="strings"
+d="M180 25V105M149 25V198M211 25V198"
 stroke="#b5a58b" stroke-width=".6"/>
+
+<!-- Gill -->
 
 <g id="puppet">
 
-<!-- Legs and shoes -->
-
-<path d="M165 205L159 237L174 240L180 213
-L187 240L201 237L195 205Z"
+<path d="M165 205L159 237L174 240L180 213L187 240L201 237L195 205Z"
 fill="#b9aa8e" stroke="#514a3b"/>
 
 <ellipse cx="165" cy="240" rx="11" ry="5"
@@ -278,75 +357,61 @@ fill="#322b26"/>
 <ellipse cx="195" cy="240" rx="11" ry="5"
 fill="#322b26"/>
 
-<!-- Left arm -->
-
-<path d="M164 164Q150 182 145 199
-L154 205L169 185"
+<path d="M164 164Q150 182 145 199L154 205L169 185"
 fill="#c8b99c" stroke="#756b55"/>
 
-<circle cx="149" cy="203" r="6" fill="#d7bca1"/>
-
-<!-- Waving arm -->
+<circle cx="149" cy="203" r="6"
+fill="#d7bca1"/>
 
 <g id="waveArm">
 
-<path d="M196 164Q210 182 215 199
-L206 205L191 185"
+<path d="M196 164Q210 182 215 199L206 205L191 185"
 fill="#c8b99c" stroke="#756b55"/>
 
-<circle cx="211" cy="203" r="6" fill="#d7bca1"/>
+<circle cx="211" cy="203" r="6"
+fill="#d7bca1"/>
 
 </g>
 
-<!-- Clown costume -->
-
-<path d="M164 160Q180 154 196 160
-L201 211Q180 220 159 211Z"
+<path d="M164 160Q180 154 196 160L201 211Q180 220 159 211Z"
 fill="#d3c4a6" stroke="#7f725b"/>
 
-<circle cx="180" cy="185" r="5" fill="#41362f"/>
-<circle cx="180" cy="201" r="5" fill="#41362f"/>
+<circle cx="180" cy="185" r="5"
+fill="#41362f"/>
 
-<!-- Ruffled collar -->
+<circle cx="180" cy="201" r="5"
+fill="#41362f"/>
 
-<path d="M150 159L158 151L166 157L174 151
-L182 158L190 151L198 157L209 159
-L201 174L190 168L180 176L170 168L159 174Z"
+<path d="M150 159L158 151L166 157L174 151L182 158L190 151L198 157L209 159L201 174L190 168L180 176L170 168L159 174Z"
 fill="#dfd1b6" stroke="#85765e"/>
 
-<!-- Black bob haircut -->
+<!-- Hair -->
 
-<path d="M151 121Q150 92 180 92
-Q211 92 210 121L214 151
-Q201 159 192 150H168
-Q158 159 146 151Z"
+<path d="M151 121Q150 92 180 92Q211 92 210 121L214 151Q201 159 192 150H168Q158 159 146 151Z"
 fill="#302923"/>
 
-<!-- Porcelain face -->
+<!-- Face -->
 
 <ellipse cx="180" cy="130" rx="24" ry="28"
 fill="#dcc3a8"/>
 
-<!-- Fringe -->
-
-<path d="M155 122Q150 99 180 99
-Q207 99 205 122L195 117L187 121
-L180 116L171 121L164 117Z"
+<path d="M155 122Q150 99 180 99Q207 99 205 122L195 117L187 121L180 116L171 121L164 117Z"
 fill="#302923"/>
 
-<!-- Blinking eyes -->
+<!-- Eyes -->
 
 <g class="blink" fill="#493c35">
 
 <ellipse cx="169" cy="130" rx="4" ry="5"/>
 <ellipse cx="191" cy="130" rx="4" ry="5"/>
 
-<circle cx="170" cy="128" r="1.3" fill="#eee1c6"/>
-<circle cx="192" cy="128" r="1.3" fill="#eee1c6"/>
+<circle cx="170" cy="128" r="1.3"
+fill="#eee1c6"/>
+
+<circle cx="192" cy="128" r="1.3"
+fill="#eee1c6"/>
 
 </g>
-
-<!-- Rosy cheeks -->
 
 <ellipse cx="164" cy="141" rx="6" ry="3"
 fill="#bc7773"/>
@@ -354,37 +419,34 @@ fill="#bc7773"/>
 <ellipse cx="196" cy="141" rx="6" ry="3"
 fill="#bc7773"/>
 
-<!-- Painted clown tears -->
-
-<path d="M169 137L166 145L172 141Z
-M191 137L194 145L188 141Z"
+<path d="M169 137L166 145L172 141ZM191 137L194 145L188 141Z"
 fill="#4d4440"/>
 
-<!-- Mouth -->
-
-<path d="M175 148Q180 144 185 148
-Q180 151 175 148"
+<path d="M175 148Q180 144 185 148Q180 151 175 148"
 fill="#98534e"/>
 
-<!-- Little clown hat -->
+<!-- Clown hat -->
 
 <path d="M155 104L179 54L204 104Z"
 fill="#c4b69b" stroke="#766951"/>
 
-<circle cx="179" cy="54" r="7" fill="#633e42"/>
-<circle cx="179" cy="87" r="5" fill="#633e42"/>
+<circle cx="179" cy="54" r="7"
+fill="#633e42"/>
+
+<circle cx="179" cy="87" r="5"
+fill="#633e42"/>
 
 </g>
 </g>
 
-<!-- CORRESPONDENCE ROOM -->
+<!-- Writing desk -->
 
 <g id="desk" class="scene">
 
 <rect x="78" y="195" width="204" height="45"
 fill="#503328" stroke="#96734d"/>
 
-<path d="M90 240V280 M270 240V280"
+<path d="M90 240V280M270 240V280"
 stroke="#503328" stroke-width="12"/>
 
 <g id="envelope">
@@ -404,40 +466,33 @@ fill="#dfcba8" stroke="#927b5b"/>
 fill="#793b3e" stroke="#502326"/>
 
 <text x="180" y="145" text-anchor="middle"
-fill="#c68c78" font-size="14">G</text>
+fill="#c68c78" font-size="14">R</text>
 
 </g>
 </g>
-
-<!-- Candle -->
 
 <rect x="270" y="151" width="8" height="44"
 fill="#d7c4a0"/>
 
-<path d="M274 150Q265 141 274 127
-Q283 142 274 150"
+<path d="M274 150Q265 141 274 127Q283 142 274 150"
 fill="#e8b76b"/>
 
 </g>
 
-<!-- SPEECH BUBBLE -->
+<!-- Speech bubble -->
 
 <g id="speech" aria-hidden="true">
 
-<path d="M88 30H272Q280 30 280 38V61
-Q280 69 272 69H222L209 81L210 69H88
-Q80 69 80 61V38Q80 30 88 30Z"
+<path d="M88 30H272Q280 30 280 38V61Q280 69 272 69H222L209 81L210 69H88Q80 69 80 61V38Q80 30 88 30Z"
 fill="#d8c8a8" stroke="#79664d"/>
 
 <text id="speechText" x="180" y="53"
-text-anchor="middle"
-font-family="Georgia"
-font-size="12"
-fill="#49382d"></text>
+text-anchor="middle" font-family="Georgia"
+font-size="12" fill="#49382d"></text>
 
 </g>
 
-<!-- VELVET CURTAINS -->
+<!-- Curtains -->
 
 <g pointer-events="none">
 
@@ -449,8 +504,7 @@ fill="url(#velvet)" stroke="#98704e"/>
 d="M336 24H250Q268 90 305 142L295 296H336Z"
 fill="url(#velvet)" stroke="#98704e"/>
 
-<path d="M24 24Q76 84 128 24
-Q180 84 232 24Q284 84 336 24V14H24Z"
+<path d="M24 24Q76 84 128 24Q180 84 232 24Q284 84 336 24V14H24Z"
 fill="url(#velvet)" stroke="#98704e"/>
 
 <rect x="8" y="8" width="344" height="304"
@@ -460,9 +514,9 @@ filter="url(#grain)" opacity=".065"/>
 
 </svg>
 
-<!-- VISITOR INTERFACE -->
-
-<p id="line" aria-live="polite">Knock three times.</p>
+<p id="line" aria-live="polite">
+Knock three times.
+</p>
 
 <button id="knock">Knock</button>
 
@@ -480,19 +534,37 @@ aria-label="Secret word" required>
 
 <button id="write">Write me a letter</button>
 
-<button id="music">Wind my music box</button>
+<button id="music">Music box (on/off)</button>
 
 <button id="leave">Come back another day</button>
 
+<div id="extras">
+
+<button id="refresh">Gill's refreshments</button>
+
+<button id="fortune">Gill's fortunes</button>
+
+<button id="cabinet" hidden>Gill's cabinet</button>
+
 </div>
+</div>
+
+<section id="panel" hidden aria-live="polite">
+</section>
+
+<!-- Continuous music -->
+
+<audio id="song" loop preload="auto"
+src="123Audio.mp3"></audio>
+
+<!-- Letter writing -->
 
 <form id="letter" hidden>
 
 <input id="name" placeholder="Your name"
 aria-label="Your name" required>
 
-<textarea id="message"
-placeholder="Dear Gill..."
+<textarea id="message" placeholder="Dear Gill..."
 aria-label="Your letter" required></textarea>
 
 <br>
@@ -513,16 +585,18 @@ aria-label="Your letter" required></textarea>
 
 const $ = id => document.getElementById(id);
 
+const secret = 'thimble';
+
 let knocks = 0;
 let busy = false;
 let ctx;
 let dialogueTimer;
+let absent = false;
+let unlocked = false;
 
-const secret = "thimble";
+// Knocking sound
 
-// SOUND EFFECTS
-
-function tone(f, t, d = .2, type = "sine", vol = .09) {
+function tone(f, t, d = .2, type = 'sine', vol = .09) {
 
   try {
 
@@ -539,7 +613,9 @@ function tone(f, t, d = .2, type = "sine", vol = .09) {
     o.type = type;
     o.frequency.value = f;
 
-    g.gain.setValueAtTime(vol, ctx.currentTime + t);
+    g.gain.setValueAtTime(
+      vol, ctx.currentTime + t
+    );
 
     g.gain.exponentialRampToValueAtTime(
       .001, ctx.currentTime + t + d
@@ -551,11 +627,11 @@ function tone(f, t, d = .2, type = "sine", vol = .09) {
     o.start(ctx.currentTime + t);
     o.stop(ctx.currentTime + t + d);
 
-  } catch(e) {}
+  } catch (e) {}
 
 }
 
-// KNOCKING ON THE DOOR
+// Knock three times
 
 function knock() {
 
@@ -563,56 +639,52 @@ function knock() {
 
   knocks++;
 
-  tone(95, 0, .13, "triangle", .15);
+  tone(95, 0, .13, 'triangle', .15);
 
-  $("door").animate([
-    {transform: "translateX(0)"},
-    {transform: "translateX(2px)"},
-    {transform: "translateX(0)"}
+  $('door').animate([
+    {transform: 'translateX(0)'},
+    {transform: 'translateX(2px)'},
+    {transform: 'translateX(0)'}
   ], 160);
 
-  $("line").textContent = [
-    "",
-    "Again.",
-    "Once more.",
-    "Who is it?"
-  ][knocks];
+  $('line').textContent =
+    knocks === 3 ? 'Password?' : '';
 
   if (knocks === 3) {
 
-    $("entry").hidden = false;
-    $("knock").hidden = true;
-    $("word").focus();
+    $('entry').hidden = false;
+    $('knock').hidden = true;
+    $('word').focus();
 
   }
 
 }
 
-$("door").onclick = knock;
-$("knock").onclick = knock;
+$('door').onclick = knock;
+$('knock').onclick = knock;
 
-$("door").onkeydown = e => {
+$('door').onkeydown = e => {
 
-  if (e.key === "Enter" || e.key === " ") {
+  if (e.key === 'Enter' || e.key === ' ') {
+
     e.preventDefault();
     knock();
+
   }
 
 };
 
-// GILL SPEAKS
+// Gill speaks
 
 function say(message) {
 
-  $("speechText").textContent = message;
-
-  $("speech").classList.add("visible");
-
-  $("line").textContent = message;
+  $('speechText').textContent = message;
+  $('speech').classList.add('visible');
+  $('line').textContent = message;
 
 }
 
-// CHANGE SCENES
+// Scene transitions
 
 function scene(id, line) {
 
@@ -622,139 +694,407 @@ function scene(id, line) {
 
   clearTimeout(dialogueTimer);
 
-  $("speech").classList.remove("visible");
-  $("puppet").classList.remove("waving");
-
-  $("stage").classList.add("closed");
+  $('panel').hidden = true;
+  $('speech').classList.remove('visible');
+  $('puppet').classList.remove('waving');
+  $('stage').classList.add('closed');
 
   setTimeout(() => {
 
-    document.querySelectorAll(".scene").forEach(s => {
-      s.classList.toggle("active", s.id === id);
-    });
+    document.querySelectorAll('.scene')
+      .forEach(s => {
+        s.classList.toggle('active', s.id === id);
+      });
 
-    $("entry").hidden = true;
-    $("knock").hidden = id !== "entrance";
-    $("inside").hidden = id !== "parlour";
-    $("letter").hidden = id !== "desk";
+    $('entry').hidden = true;
+    $('knock').hidden = id !== 'entrance';
+    $('inside').hidden = id !== 'parlour';
+    $('letter').hidden = id !== 'desk';
 
-    $("line").textContent = line;
+    $('line').textContent = line;
 
-    $("stage").classList.remove("closed");
+    $('stage').classList.remove('closed');
 
     busy = false;
 
     if (
-      id === "parlour" &&
+      id === 'parlour' &&
       line === "Hi. I'm Gill the clown."
     ) {
 
       say(line);
 
-      $("puppet").classList.add("waving");
+      $('puppet').classList.add('waving');
 
       dialogueTimer = setTimeout(() => {
-
-        say("I live here now.");
-
+        say('I live here now.');
       }, 4200);
 
     }
 
-  }, 1500);
+  }, 850);
 
 }
 
-// SECRET PASSCODE
+// Password and automatic music
 
-$("entry").onsubmit = e => {
+$('entry').onsubmit = e => {
 
   e.preventDefault();
 
   if (
-    $("word").value.trim().toLowerCase() === secret
+    $('word').value.trim().toLowerCase() === secret
   ) {
 
-    $("word").value = "";
+    $('word').value = '';
 
-    scene("parlour", "Hi. I'm Gill the clown.");
+    const audio = $('song');
+
+    audio.currentTime = 0;
+    audio.volume = .25;
+    audio.loop = true;
+
+    audio.play().catch(() => {});
+
+    arrive();
 
   } else {
 
-    $("line").textContent = "Nobody answers.";
+    $('line').textContent = 'Nobody answers.';
 
   }
 
 };
 
-// WRITE A LETTER
+// Gill is absent on 25% of visits
 
-$("write").onclick = () => {
+function arrive() {
 
-  $("envelope").classList.remove("sealed");
+  absent = Math.random() < .25;
+  unlocked = false;
 
-  scene("desk", "Letters may be left here.");
+  $('puppet').style.display =
+    absent ? 'none' : '';
+
+  $('strings').style.display =
+    absent ? 'none' : '';
+
+  $('refresh').hidden = absent;
+  $('fortune').hidden = absent;
+  $('cabinet').hidden = true;
+
+  scene(
+    'parlour',
+    absent
+      ? 'Gill is not home.'
+      : "Hi. I'm Gill the clown."
+  );
+
+}
+
+// Music box toggle
+
+$('music').onclick = () => {
+
+  clearTimeout(dialogueTimer);
+
+  const audio = $('song');
+
+  if (!audio.paused) {
+
+    audio.pause();
+    return;
+
+  }
+
+  audio.play().catch(() => {
+
+    $('line').textContent =
+      'The music box is waiting for its recording.';
+
+  });
 
 };
 
-$("back").onclick = () => {
+// Interactive panels
 
-  scene("parlour", "Stay a little longer.");
+function panel(text, choices) {
+
+  clearTimeout(dialogueTimer);
+
+  $('speech').classList.remove('visible');
+
+  const p = $('panel');
+
+  p.replaceChildren();
+  p.hidden = false;
+
+  const line = document.createElement('p');
+
+  line.textContent = text;
+
+  p.append(line);
+
+  for (const [label, fn] of choices) {
+
+    const b = document.createElement('button');
+
+    b.textContent = label;
+    b.onclick = fn;
+
+    p.append(b);
+
+  }
+
+  const close = document.createElement('button');
+
+  close.textContent = 'Close';
+  close.onclick = () => p.hidden = true;
+
+  p.append(close);
+
+}
+
+// Gill's refreshments
+
+function refreshments() {
+
+  if (absent) return;
+
+  panel('Would you like something?', [
+
+    ...[
+      'Energy drink',
+      'Black coffee',
+      'Cappuccino'
+    ].map(drink => [
+
+      drink,
+
+      () => {
+
+        unlocked = true;
+
+        $('cabinet').hidden = false;
+
+        panel(
+          'Come. I’ll show you something.',
+          [['Open cabinet', cabinet]]
+        );
+
+      }
+
+    ]),
+
+    [
+      'No, thank you.',
+      () => $('panel').hidden = true
+    ]
+
+  ]);
+
+}
+
+$('refresh').onclick = refreshments;
+$('cup').onclick = refreshments;
+
+// Gill's secret cabinet
+
+function cabinet() {
+
+  if (!unlocked) return;
+
+  panel('Gill’s cabinet', [
+
+    [
+      'A single earring',
+      () => item(
+        'A single earring',
+        'I still have the other one. Somewhere.'
+      )
+    ],
+
+    [
+      'A tooth',
+      () => item(
+        'A tooth',
+        "It's not mine."
+      )
+    ],
+
+    [
+      'A hotel key',
+      () => item(
+        'A hotel key',
+        "I don't think the hotel exists anymore."
+      )
+    ],
+
+    [
+      'A doll',
+      () => item(
+        'A doll',
+        "She doesn't like visitors."
+      )
+    ]
+
+  ]);
+
+}
+
+function item(name, line) {
+
+  panel(
+    name + ' — ' + line,
+    [['Return to cabinet', cabinet]]
+  );
+
+}
+
+$('cabinet').onclick = cabinet;
+
+// Gill's fortunes
+
+const fortunes = [
+
+  'Something beautiful is happening without your knowledge.',
+
+  'Do not purchase the second lamp.',
+
+  'A woman named Margaret knows something.',
+
+  'You will find a reason to stay home.',
+
+  'Something you lost is still underneath something else.',
+
+  'You will soon misplace something of no importance.'
+
+];
+
+let last = -1;
+
+function fortune() {
+
+  if (absent) return;
+
+  last = (
+    last + 1 +
+    Math.floor(Math.random() * (fortunes.length - 1))
+  ) % fortunes.length;
+
+  panel(
+    fortunes[last],
+    [['Another fortune', fortune]]
+  );
+
+}
+
+$('fortune').onclick = fortune;
+
+// A very small door
+
+$('tiny').onclick = () => {
+
+  panel("Hello. I'm also Gill.", []);
 
 };
 
-// GILL'S GOODBYE
+// Clicking the ceiling
 
-$("leave").onclick = () => {
+$('ceiling').onclick = () => {
+
+  if (!absent) {
+
+    clearTimeout(dialogueTimer);
+
+    say('What are you looking at?');
+
+  }
+
+};
+
+// Keyboard accessibility
+
+for (const id of ['tiny', 'ceiling', 'cup']) {
+
+  $(id).onkeydown = e => {
+
+    if (e.key === 'Enter' || e.key === ' ') {
+
+      e.preventDefault();
+
+      $(id).click();
+
+    }
+
+  };
+
+}
+
+// Writing a letter
+
+$('write').onclick = () => {
+
+  $('envelope').classList.remove('sealed');
+
+  scene('desk', 'Letters may be left here.');
+
+};
+
+$('back').onclick = () => {
+
+  scene(
+    'parlour',
+    absent ? 'Gill is not home.' : ''
+  );
+
+};
+
+$('letter').onsubmit = e => {
+
+  e.preventDefault();
+
+  $('envelope').classList.add('sealed');
+
+  $('line').textContent =
+    'Your envelope is sealed, but not sent.';
+
+};
+
+// Leaving the residence
+
+$('leave').onclick = () => {
 
   if (busy) return;
 
   clearTimeout(dialogueTimer);
 
-  say("Okay. I'll be here.");
+  if (!absent) {
 
-  $("inside").hidden = true;
+    say("Okay. I'll be here.");
+
+  } else {
+
+    $('line').textContent = '';
+
+  }
+
+  $('inside').hidden = true;
+  $('panel').hidden = true;
+
+  $('song').pause();
+  $('song').currentTime = 0;
 
   busy = true;
 
   setTimeout(() => {
 
     busy = false;
-
     knocks = 0;
 
-    scene("entrance", "Knock three times.");
+    scene('entrance', 'Knock three times.');
 
   }, 2500);
-
-};
-
-// ORIGINAL MUSIC BOX MELODY
-
-$("music").onclick = () => {
-
-  [
-    659, 523, 440, 494,
-    523, 392, 440, 330,
-    349, 440, 392, 330, 440
-  ].forEach((f, i) => {
-
-    tone(f, i * .38, .65, "sine", .06);
-
-  });
-
-};
-
-// SEAL THE ENVELOPE
-
-$("letter").onsubmit = e => {
-
-  e.preventDefault();
-
-  $("envelope").classList.add("sealed");
-
-  $("line").textContent =
-    "Your envelope is sealed, but not sent.";
 
 };
 
