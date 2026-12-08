@@ -5513,6 +5513,785 @@ entrance();
 })();
 
 </script>
+<style>
 
+/* THE RESIDENCE — VISUAL REMASTER */
+
+body {
+  background: radial-gradient(
+    ellipse at 50% 42%,
+    #30231d 0%,
+    #17110e 48%,
+    #090706 100%
+  );
+}
+
+#screen {
+  border: 7px ridge #a78a52;
+  background: #211912;
+  box-shadow:
+    0 0 0 1px #382719,
+    0 12px 40px #0009,
+    inset 0 0 12px #000;
+}
+
+#scene {
+  position: relative;
+  isolation: isolate;
+}
+
+#scene > svg {
+  filter:
+    saturate(.83)
+    contrast(1.08);
+}
+
+/* Soft optical vignette */
+
+#scene::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 3;
+
+  background: radial-gradient(
+    ellipse at 57% 43%,
+    transparent 25%,
+    rgba(19,12,8,.10) 55%,
+    rgba(12,7,5,.55) 100%
+  );
+
+  box-shadow:
+    inset 0 0 22px #100b08;
+}
+
+/* Fine vintage screen texture */
+
+#scene::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 4;
+
+  background: repeating-linear-gradient(
+    0deg,
+    transparent 0px,
+    transparent 3px,
+    rgba(20,12,8,.045) 4px
+  );
+}
+
+/* Antique interface */
+
+#caption {
+  background: linear-gradient(
+    #0d0b09,
+    #15100d,
+    #090807
+  );
+
+  border: 4px ridge #967747;
+
+  min-height: 50px;
+  padding: 14px 10px;
+
+  color: #d4c4a7;
+  font-size: 14px;
+  letter-spacing: .25px;
+
+  box-shadow: inset 0 0 15px #000;
+}
+
+#inventory {
+  border: 6px ridge #a18450;
+
+  background: repeating-linear-gradient(
+    90deg,
+    #342218,
+    #4a3323 4px,
+    #3d291d 8px,
+    #59402b 13px
+  );
+
+  box-shadow:
+    inset 0 0 18px #1b100b,
+    0 8px 25px #0006;
+}
+
+.item {
+  background: radial-gradient(
+    ellipse at 40% 30%,
+    #554234,
+    #292018 70%,
+    #1c1510
+  );
+
+  border: 3px ridge #a58a59;
+
+  box-shadow:
+    inset 0 0 8px #0008,
+    2px 3px 5px #0006;
+}
+
+.item.selected {
+  border-color: #e2c48a;
+
+  box-shadow:
+    inset 0 0 12px #a78a4644,
+    0 0 8px #c7a76a55;
+}
+
+.item svg {
+  filter: drop-shadow(
+    2px 4px 2px #0008
+  );
+}
+
+.hot:hover {
+  filter: brightness(1.09);
+}
+
+button, input, textarea {
+  background: linear-gradient(
+    #33271e,
+    #201913
+  );
+
+  border-color: #8e7450;
+  color: #d5c5a8;
+}
+
+</style>
+
+<script>
+
+(() => {
+
+const NS = 'http://www.w3.org/2000/svg';
+
+function remasterScene() {
+
+  const svg = document.querySelector(
+    '#scene > svg'
+  );
+
+  if (!svg) return;
+
+  if (svg.dataset.remastered) return;
+
+  svg.dataset.remastered = 'true';
+
+  const defs = document.createElementNS(
+    NS, 'defs'
+  );
+
+  defs.innerHTML = `
+
+    <!-- Porcelain complexion -->
+
+    <radialGradient id="realPorcelain"
+      cx="35%" cy="28%" r="80%">
+
+      <stop offset="0"
+        stop-color="#f0dcc1"/>
+
+      <stop offset=".36"
+        stop-color="#dfc5a7"/>
+
+      <stop offset=".73"
+        stop-color="#c5a589"/>
+
+      <stop offset="1"
+        stop-color="#92715e"/>
+
+    </radialGradient>
+
+    <!-- Porcelain hands -->
+
+    <radialGradient id="realHands"
+      cx="30%" cy="25%" r="85%">
+
+      <stop stop-color="#ecd5b8"/>
+
+      <stop offset=".6"
+        stop-color="#cbb093"/>
+
+      <stop offset="1"
+        stop-color="#8c6d58"/>
+
+    </radialGradient>
+
+    <!-- Black satin hair -->
+
+    <linearGradient id="realHair"
+      x1="0" y1="0" x2="1" y2=".2">
+
+      <stop stop-color="#15110f"/>
+
+      <stop offset=".22"
+        stop-color="#352a24"/>
+
+      <stop offset=".37"
+        stop-color="#514037"/>
+
+      <stop offset=".47"
+        stop-color="#30241f"/>
+
+      <stop offset=".8"
+        stop-color="#211917"/>
+
+      <stop offset="1"
+        stop-color="#110e0d"/>
+
+    </linearGradient>
+
+    <!-- Aged ivory fabric -->
+
+    <linearGradient id="realFabric"
+      x1="0" y1="0" x2="1" y2=".15">
+
+      <stop stop-color="#877c65"/>
+
+      <stop offset=".18"
+        stop-color="#c2b498"/>
+
+      <stop offset=".36"
+        stop-color="#e6d8bb"/>
+
+      <stop offset=".55"
+        stop-color="#d3c5a7"/>
+
+      <stop offset=".76"
+        stop-color="#b6a78b"/>
+
+      <stop offset="1"
+        stop-color="#82755e"/>
+
+    </linearGradient>
+
+    <!-- Glass eyes -->
+
+    <radialGradient id="realEyes"
+      cx="32%" cy="25%" r="75%">
+
+      <stop stop-color="#79634d"/>
+
+      <stop offset=".45"
+        stop-color="#493a2e"/>
+
+      <stop offset=".8"
+        stop-color="#211916"/>
+
+      <stop offset="1"
+        stop-color="#100c0a"/>
+
+    </radialGradient>
+
+    <!-- Brass -->
+
+    <linearGradient id="realBrass"
+      x1="0" y1="0" x2="1" y2="1">
+
+      <stop stop-color="#654b2c"/>
+
+      <stop offset=".2"
+        stop-color="#b69b61"/>
+
+      <stop offset=".4"
+        stop-color="#e1ca91"/>
+
+      <stop offset=".55"
+        stop-color="#a68a50"/>
+
+      <stop offset=".8"
+        stop-color="#72552f"/>
+
+      <stop offset="1"
+        stop-color="#c5a873"/>
+
+    </linearGradient>
+
+    <!-- Natural timber -->
+
+    <filter id="realTimber"
+      x="-5%" y="-5%"
+      width="110%" height="110%">
+
+      <feTurbulence
+        type="fractalNoise"
+        baseFrequency=".065 .008"
+        numOctaves="3"
+        seed="12"
+        result="woodNoise"/>
+
+      <feColorMatrix
+        in="woodNoise"
+        type="saturate"
+        values="0"
+        result="woodGrey"/>
+
+      <feComposite
+        in="woodGrey"
+        in2="SourceAlpha"
+        operator="in"
+        result="woodClipped"/>
+
+      <feComponentTransfer
+        in="woodClipped"
+        result="woodTexture">
+
+        <feFuncA type="linear"
+          slope=".22"/>
+
+      </feComponentTransfer>
+
+      <feBlend
+        in="SourceGraphic"
+        in2="woodTexture"
+        mode="multiply"/>
+
+    </filter>
+
+    <!-- Fine woven fabric -->
+
+    <filter id="realWeave">
+
+      <feTurbulence
+        type="fractalNoise"
+        baseFrequency=".7 .35"
+        numOctaves="2"
+        seed="7"
+        result="clothNoise"/>
+
+      <feColorMatrix
+        in="clothNoise"
+        type="saturate"
+        values="0"
+        result="clothGrey"/>
+
+      <feComposite
+        in="clothGrey"
+        in2="SourceAlpha"
+        operator="in"
+        result="clothClip"/>
+
+      <feComponentTransfer
+        in="clothClip"
+        result="clothTexture">
+
+        <feFuncA type="linear"
+          slope=".13"/>
+
+      </feComponentTransfer>
+
+      <feBlend
+        in="SourceGraphic"
+        in2="clothTexture"
+        mode="multiply"/>
+
+    </filter>
+
+    <!-- Furniture shadows -->
+
+    <filter id="realShadow"
+      x="-30%" y="-30%"
+      width="170%" height="170%">
+
+      <feDropShadow
+        dx="4"
+        dy="6"
+        stdDeviation="4"
+        flood-color="#130c08"
+        flood-opacity=".58"/>
+
+    </filter>
+
+    <!-- Warm directional light -->
+
+    <radialGradient id="realLight"
+      cx="65%" cy="32%" r="60%">
+
+      <stop stop-color="#ffe1a0"
+        stop-opacity=".19"/>
+
+      <stop offset=".35"
+        stop-color="#d7ae72"
+        stop-opacity=".10"/>
+
+      <stop offset="1"
+        stop-color="#cba06a"
+        stop-opacity="0"/>
+
+    </radialGradient>
+
+    <!-- Faded wallpaper -->
+
+    <pattern id="realWallpaper"
+      width="44" height="66"
+      patternUnits="userSpaceOnUse">
+
+      <rect width="44" height="66"
+        fill="#4b3430"/>
+
+      <path d="M22 0
+        Q3 17 22 33
+        Q41 49 22 66"
+
+        stroke="#98745c"
+        stroke-width=".7"
+        opacity=".42"
+        fill="none"/>
+
+      <path d="M22 0
+        Q41 17 22 33
+        Q3 49 22 66"
+
+        stroke="#98745c"
+        stroke-width=".7"
+        opacity=".42"
+        fill="none"/>
+
+      <g fill="#ae8a72"
+        opacity=".3">
+
+        <ellipse cx="22" cy="15"
+          rx="3" ry="7"/>
+
+        <ellipse cx="17" cy="20"
+          rx="3" ry="5"
+          transform="rotate(-35 17 20)"/>
+
+        <ellipse cx="27" cy="20"
+          rx="3" ry="5"
+          transform="rotate(35 27 20)"/>
+
+        <circle cx="22" cy="24" r="2"/>
+
+      </g>
+
+      <path d="M0 0V66M44 0V66"
+        stroke="#30211e"
+        opacity=".2"/>
+
+    </pattern>
+
+  `;
+
+  svg.insertBefore(
+    defs,
+    svg.firstChild
+  );
+
+  /* Preserve every original shape.
+     Only change surface materials. */
+
+  svg.querySelectorAll('[fill]').forEach(
+    element => {
+
+      const fill = (
+        element.getAttribute('fill') || ''
+      ).toLowerCase();
+
+      const tag = element.tagName.toLowerCase();
+
+      if (
+        tag === 'stop' ||
+        element.closest('defs')
+      ) return;
+
+      const skin = [
+        '#dcc3a8',
+        '#e2c9ad',
+        '#d8bda0'
+      ];
+
+      const hands = [
+        '#d7bca1',
+        '#d9c2a7'
+      ];
+
+      const hair = [
+        '#28221f',
+        '#342b24'
+      ];
+
+      const fabric = [
+        '#d3c4a6',
+        '#c8b99c',
+        '#dfd1b6',
+        '#c4b69b',
+        '#b9aa8e'
+      ];
+
+      const brass = [
+        '#bfa16b',
+        '#c2a16a',
+        '#c0a46b',
+        '#b29a65',
+        '#b09862',
+        '#c3a26a',
+        '#bda16b',
+        '#c5a875'
+      ];
+
+      if (skin.includes(fill)) {
+
+        element.setAttribute(
+          'fill',
+          'url(#realPorcelain)'
+        );
+
+      }
+
+      if (hands.includes(fill)) {
+
+        element.setAttribute(
+          'fill',
+          'url(#realHands)'
+        );
+
+      }
+
+      if (hair.includes(fill)) {
+
+        element.setAttribute(
+          'fill',
+          'url(#realHair)'
+        );
+
+      }
+
+      if (fabric.includes(fill)) {
+
+        element.setAttribute(
+          'fill',
+          'url(#realFabric)'
+        );
+
+        element.setAttribute(
+          'filter',
+          'url(#realWeave)'
+        );
+
+      }
+
+      if (
+        fill === '#493c35' &&
+        tag === 'ellipse'
+      ) {
+
+        element.setAttribute(
+          'fill',
+          'url(#realEyes)'
+        );
+
+      }
+
+      if (brass.includes(fill)) {
+
+        element.setAttribute(
+          'fill',
+          'url(#realBrass)'
+        );
+
+      }
+
+      if (fill === 'url(#wood)') {
+
+        element.setAttribute(
+          'filter',
+          'url(#realTimber)'
+        );
+
+      }
+
+    }
+  );
+
+  /* Improve original timber gradients */
+
+  const wood = svg.querySelector('#wood');
+
+  if (wood) {
+
+    wood.innerHTML = `
+
+      <stop offset="0"
+        stop-color="#291b13"/>
+
+      <stop offset=".15"
+        stop-color="#503521"/>
+
+      <stop offset=".32"
+        stop-color="#765437"/>
+
+      <stop offset=".48"
+        stop-color="#5b3c29"/>
+
+      <stop offset=".65"
+        stop-color="#846044"/>
+
+      <stop offset=".83"
+        stop-color="#513523"/>
+
+      <stop offset="1"
+        stop-color="#2e1e16"/>
+
+    `;
+
+  }
+
+  /* Deeper velvet folds */
+
+  const velvet = svg.querySelector(
+    '#velvet'
+  );
+
+  if (velvet) {
+
+    velvet.innerHTML = `
+
+      <stop offset="0"
+        stop-color="#241015"/>
+
+      <stop offset=".14"
+        stop-color="#4b232c"/>
+
+      <stop offset=".29"
+        stop-color="#75434a"/>
+
+      <stop offset=".43"
+        stop-color="#502630"/>
+
+      <stop offset=".58"
+        stop-color="#351820"/>
+
+      <stop offset=".76"
+        stop-color="#66323d"/>
+
+      <stop offset="1"
+        stop-color="#241015"/>
+
+    `;
+
+  }
+
+  /* Wallpaper and furniture */
+
+  if (currentScene === 'room') {
+
+    const wall = svg.querySelector(
+      'rect[fill="url(#wall)"]'
+    );
+
+    if (wall) {
+
+      wall.setAttribute(
+        'fill',
+        'url(#realWallpaper)'
+      );
+
+    }
+
+    [
+      'wardrobe',
+      'cabinet',
+      'telephone',
+      'dumbwaiter',
+      'musicBox',
+      'refreshments',
+      'guestbook',
+      'guestbookDisplay',
+      'pendulumDisplay',
+      'crystalDisplay',
+      'butterflies'
+
+    ].forEach(id => {
+
+      const object = svg.querySelector(
+        '#' + id
+      );
+
+      if (object) {
+
+        object.setAttribute(
+          'filter',
+          'url(#realShadow)'
+        );
+
+      }
+
+    });
+
+  }
+
+  /* Preserve Gill's original expression.
+     No changes to her eyes, mouth,
+     hairstyle, posture or proportions. */
+
+  const gill = svg.querySelector('#gill');
+
+  if (gill) {
+
+    gill.setAttribute(
+      'filter',
+      'url(#realShadow)'
+    );
+
+  }
+
+  /* Add ambient illumination */
+
+  if (
+    currentScene === 'room' ||
+    currentScene === 'bedroom' ||
+    currentScene === 'entrance'
+  ) {
+
+    const light = document.createElementNS(
+      NS, 'rect'
+    );
+
+    light.setAttribute('width', '100%');
+
+    light.setAttribute('height', '100%');
+
+    light.setAttribute(
+      'fill',
+      'url(#realLight)'
+    );
+
+    light.setAttribute(
+      'pointer-events',
+      'none'
+    );
+
+    svg.appendChild(light);
+
+  }
+
+}
+
+/* Automatically remaster each scene
+   whenever the existing game changes it. */
+
+const visualObserver = new MutationObserver(
+  () => remasterScene()
+);
+
+visualObserver.observe(
+  document.getElementById('scene'),
+  {
+    childList: true
+  }
+);
+
+remasterScene();
+
+})();
+
+</script>
 </body>
 </html>
