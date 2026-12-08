@@ -2343,5 +2343,1338 @@ if(currentScene==='room'){
 })();
 
 </script>
+
+<style>
+.journalPaper {
+  background: #e6d7b5;
+  color: #493729;
+  padding: 25px 18px;
+  border: 5px ridge #96764b;
+  font-family: Georgia, serif;
+  text-align: center;
+}
+
+.journalPaper button {
+  background: #493329;
+  color: #eadbbd;
+  border: 1px solid #96764b;
+  padding: 9px 14px;
+  margin: 8px 3px;
+  font-family: Georgia, serif;
+  cursor: pointer;
+}
+
+.journalRiddle {
+  font-style: italic;
+  font-size: 17px;
+  line-height: 1.7;
+  min-height: 110px;
+  display: grid;
+  place-items: center;
+}
+
+.journalAnswer {
+  min-height: 30px;
+  color: #843e52;
+  font-style: italic;
+}
+
+.pageTurn {
+  animation: pageTurn .65s ease;
+}
+
+@keyframes pageTurn {
+  from {
+    opacity: .1;
+    transform: perspective(700px) rotateY(-20deg);
+  }
+  to {
+    opacity: 1;
+    transform: perspective(700px) rotateY(0);
+  }
+}
+
+.botanicalColour {
+  animation: colourAppear 1.2s ease both;
+}
+
+@keyframes colourAppear {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+#bedroomControls {
+  text-align: center;
+  padding: 8px;
+  color: #d8c5a3;
+  font-family: Georgia, serif;
+}
+
+#bedroomControls button {
+  background: #30221c;
+  border: 1px solid #98774a;
+  color: #e7d6b7;
+  padding: 9px 15px;
+  margin: 4px;
+  cursor: pointer;
+  font-family: Georgia, serif;
+}
+</style>
+
+<script>
+(() => {
+
+const fragranceRiddles = [
+
+[
+"They buried a purple woman beneath the earth. Three years later, she smelled of lipstick.",
+"Orris — aged iris rhizome"
+],
+
+[
+"I am the perspiration of a tree that has been wounded. Men carry me into churches.",
+"Frankincense"
+],
+
+[
+"An orchid had a child who grew up in a kitchen.",
+"Vanilla"
+],
+
+[
+"The garden has gone to sleep. One woman in white refuses to go indoors.",
+"Night-blooming jasmine"
+],
+
+[
+"I am what remains of the rain after the rain has gone.",
+"Petrichor"
+],
+
+[
+"A woman in mourning has hidden an orange inside her tea.",
+"Bergamot"
+],
+
+[
+"They undressed a tree and found Christmas underneath.",
+"Cinnamon"
+],
+
+[
+"I am the smell of a pencil that has never written a word.",
+"Cedarwood"
+],
+
+[
+"A little purple corpse lies sewn inside a pillow.",
+"Lavender"
+],
+
+[
+"I attended a funeral in a white dress. By evening, everyone could smell me.",
+"Tuberose"
+],
+
+[
+"A tree has been dead for years, yet somebody is still praying inside it.",
+"Sandalwood"
+],
+
+[
+"An old coat has been hanging in a damp room since 1969. It smells better than its owner.",
+"Patchouli"
+],
+
+[
+"I am the ghost of a flower inside a tin of face powder.",
+"Violet"
+],
+
+[
+"A bride has stolen the perfume of an unborn orange.",
+"Orange blossom"
+],
+
+[
+"A woman pricked her finger and bottled everything except the blood.",
+"Rose"
+],
+
+[
+"I was once a seed. Now I spend my afternoons pretending to be somebody's skin.",
+"Ambrette"
+],
+
+[
+"A sailor found me floating at sea. A woman later wore me behind her ears.",
+"Ambergris"
+],
+
+[
+"Somebody has ironed a meadow and folded it into a drawer.",
+"Coumarin"
+],
+
+[
+"I am a yellow flower impersonating a ripe banana at a formal dinner.",
+"Ylang-ylang"
+],
+
+[
+"A tree wept into a handkerchief. The handkerchief smelled of vanilla.",
+"Benzoin"
+]
+
+];
+
+const botanicalPalettes = [
+
+{
+name: "An Iris Wearing Lipstick",
+flower: "Orris",
+description: "A powdered face in an empty dressing room.",
+colours: ["#DDB4C1","#9384AE","#E6D8BD"],
+labels: ["Old Lipstick","Iris","Face Powder"]
+},
+
+{
+name: "Tuberose at the Funeral",
+flower: "Tuberose",
+description: "White flowers beneath a dark velvet veil.",
+colours: ["#F4EBDD","#DCA6B5","#29483E"],
+labels: ["White Petal","Rouge","Velvet Leaf"]
+},
+
+{
+name: "The Rose Has Been Drinking",
+flower: "Rose de Mai",
+description: "A garden after the last guest has gone home.",
+colours: ["#DF9EAD","#A43C51","#859375"],
+labels: ["Rosewater","Red Wine","Garden Leaf"]
+},
+
+{
+name: "An Orange in Mourning",
+flower: "Bergamot",
+description: "Bitter citrus in a porcelain teacup.",
+colours: ["#D8D67C","#DCA9A0","#777D4D"],
+labels: ["Bitter Peel","Tea Rose","Olive"]
+},
+
+{
+name: "Violet's Dressing Table",
+flower: "Violet",
+description: "A powder compact that has not been opened since 1957.",
+colours: ["#9180AB","#E9BBCB","#B7B8BE"],
+labels: ["Violet","Ballet Slipper","Old Silver"]
+},
+
+{
+name: "The Wooden Woman",
+flower: "Sandalwood",
+description: "Warm skin beside a polished wooden wardrobe.",
+colours: ["#C5A17C","#D6A29B","#69483A"],
+labels: ["Sandalwood","Warm Skin","Dark Timber"]
+},
+
+{
+name: "The Unmarried Orange",
+flower: "Orange Blossom",
+description: "A bridal veil hanging in an orchard.",
+colours: ["#F5EAD4","#EDB08D","#7D9B73"],
+labels: ["Bridal Ivory","Apricot","Orchard"]
+},
+
+{
+name: "Jasmine Refuses to Sleep",
+flower: "Night Jasmine",
+description: "An open bedroom window at three in the morning.",
+colours: ["#F1E8D0","#B6A3CB","#303D65"],
+labels: ["Moonlight","Nightgown","Midnight"]
+},
+
+{
+name: "A Perfume Found at Sea",
+flower: "Ambergris",
+description: "A pearl necklace washed onto the shore.",
+colours: ["#DCC2C0","#91B5B2","#B48B55"],
+labels: ["Pearl","Sea Glass","Amber"]
+},
+
+{
+name: "Carnation's Second Husband",
+flower: "Carnation",
+description: "Pink satin, cloves and a glass of wine.",
+colours: ["#E59CB6","#967058","#84384F"],
+labels: ["Carnation","Clove","Burgundy"]
+},
+
+{
+name: "The Almond-Coloured Orchid",
+flower: "Heliotrope",
+description: "A violet dress dusted with almond powder.",
+colours: ["#B29ACB","#D5B29A","#F2E1BC"],
+labels: ["Heliotrope","Almond","Vanilla"]
+},
+
+{
+name: "Magnolia in a Hotel Bath",
+flower: "Magnolia",
+description: "A waxy flower floating in a porcelain bathtub.",
+colours: ["#E9C3C2","#F3E6CB","#526D52"],
+labels: ["Shell Pink","Hotel Soap","Magnolia Leaf"]
+},
+
+{
+name: "A Banana at the Opera",
+flower: "Ylang-Ylang",
+description: "A tropical flower dressed for a formal occasion.",
+colours: ["#E3C35C","#E19B9D","#617D53"],
+labels: ["Golden Petal","Guava","Palm"]
+},
+
+{
+name: "The Apricot's Leather Handbag",
+flower: "Osmanthus",
+description: "Fruit, tea and an old leather purse.",
+colours: ["#E7AC72","#D49A8F","#8B644A"],
+labels: ["Apricot","Peach Rouge","Leather"]
+},
+
+{
+name: "Mimosa Goes to the Hairdresser",
+flower: "Mimosa",
+description: "Yellow flowers and freshly powdered cheeks.",
+colours: ["#E7D071","#E4B7C2","#8DA59B"],
+labels: ["Mimosa","Face Powder","Eucalyptus"]
+},
+
+{
+name: "The Hyacinth's Telephone",
+flower: "Hyacinth",
+description: "A pink telephone in a florist's shop.",
+colours: ["#8596C9","#DDA8BE","#7C946D"],
+labels: ["Hyacinth","Telephone Pink","Stem"]
+},
+
+{
+name: "Gardenia in White Satin",
+flower: "Gardenia",
+description: "An evening gown left on a garden chair.",
+colours: ["#F5EBD7","#DEB6AE","#365C49"],
+labels: ["White Satin","Champagne","Bottle Green"]
+},
+
+{
+name: "Sweet Pea Has a Secret",
+flower: "Sweet Pea",
+description: "A pastel dress with a letter in its pocket.",
+colours: ["#E3A5C3","#B8A6D3","#B2C5AC"],
+labels: ["Sweet Pea","Lilac","Celadon"]
+},
+
+{
+name: "Patchouli's Old Coat",
+flower: "Patchouli",
+description: "Dried flowers in the pocket of a velvet coat.",
+colours: ["#AC7585","#82674F","#594052"],
+labels: ["Dried Rose","Earth","Velvet"]
+},
+
+{
+name: "Narcissus at the Mirror",
+flower: "Narcissus",
+description: "A yellow flower admiring itself in a brass mirror.",
+colours: ["#EAD277","#F0E8D7","#75804D"],
+labels: ["Butter Yellow","Porcelain","Moss"]
+}
+
+];
+
+let journalPage = 0;
+let lastPalette = -1;
+let thirdSlipper = false;
+let bedroomTimer;
+let musicInterrupted = false;
+
+const controls = document.createElement("div");
+controls.id = "bedroomControls";
+controls.hidden = true;
+
+$("back").before(controls);
+
+const originalShow = show;
+
+show = function(...args) {
+  controls.hidden = true;
+  controls.innerHTML = "";
+  originalShow(...args);
+};
+
+function addControls(html) {
+  controls.innerHTML = html;
+  controls.hidden = false;
+}
+
+function slipper(x,y,rotation=0) {
+
+return `
+<g transform="translate(${x} ${y}) rotate(${rotation})">
+  <ellipse cx="17" cy="9" rx="19" ry="8"
+    fill="#160f0d" opacity=".4"/>
+
+  <path d="M0 0 Q-5 -12 9 -17
+    Q27 -21 35 -8 L38 7
+    Q19 18 0 9Z"
+    fill="#eee9dd" stroke="#b7ad9b"/>
+
+  <path d="M0 0 Q16 -8 35 -8
+    L38 7 Q20 18 0 9Z"
+    fill="#c9c1b2"/>
+
+  <path d="M3 -3 Q16 -10 31 -7"
+    stroke="#fffaf0" stroke-width="3"
+    fill="none"/>
+</g>`;
+
+}
+
+function bedArt() {
+
+return `
+<g id="bedDisplay">
+
+  <ellipse cx="230" cy="326" rx="166" ry="26"
+    fill="#130d09" opacity=".55"/>
+
+  <rect x="75" y="112" width="12" height="217"
+    rx="5" fill="url(#gold)"/>
+
+  <rect x="333" y="112" width="12" height="217"
+    rx="5" fill="url(#gold)"/>
+
+  <path d="M81 119 Q210 20 339 119"
+    stroke="#a88b51" stroke-width="9"
+    fill="none"/>
+
+  ${[110,150,190,230,270,310].map(x =>
+    `<path d="M${x} 91 V185"
+      stroke="#9b804a" stroke-width="5"/>`
+  ).join("")}
+
+  <circle cx="81" cy="111" r="9"
+    fill="url(#gold)"/>
+
+  <circle cx="339" cy="111" r="9"
+    fill="url(#gold)"/>
+
+  <path d="M89 174 L335 174 L391 294
+    L47 294Z"
+    fill="#e3d8bf" stroke="#a99a81"/>
+
+  <path d="M104 169 Q210 145 315 169
+    L329 211 Q210 225 91 211Z"
+    fill="#f2eadd" stroke="#bfb29c"/>
+
+  <path d="M91 211 Q220 229 344 211
+    L391 294 L47 294Z"
+    fill="#d7c8aa"/>
+
+  <path d="M47 294 Q130 306 219 297
+    Q306 309 391 294 L391 319
+    Q220 338 47 319Z"
+    fill="#c7b79b"/>
+
+  ${[85,130,175,220,265,310,355].map(x =>
+    `<path d="M${x} 235 L${x-8} 318"
+      stroke="#9d8e74" opacity=".3"
+      stroke-width="2"/>`
+  ).join("")}
+
+  <rect x="45" y="320" width="349" height="9"
+    fill="#705132"/>
+
+  <rect x="48" y="302" width="9" height="45"
+    rx="4" fill="url(#gold)"/>
+
+  <rect x="384" y="302" width="9" height="45"
+    rx="4" fill="url(#gold)"/>
+
+</g>`;
+
+}
+
+function bedroom() {
+
+thirdSlipper = Math.random() < .10;
+
+show(
+"bedroom",
+backdrop() + `
+
+<ellipse cx="284" cy="354" rx="245" ry="30"
+  fill="#744f43" stroke="#b48c62"
+  stroke-width="3"/>
+
+${bedArt()}
+
+${slipper(174,354,-12)}
+${slipper(220,357,8)}
+
+${thirdSlipper ? slipper(287,337,27) : ""}
+
+<g id="bedroomMirror">
+
+  <rect x="430" y="35" width="116" height="160"
+    rx="56" fill="url(#gold)"/>
+
+  <rect x="438" y="43" width="100" height="144"
+    rx="48" fill="#666d69"/>
+
+  <path d="M450 59 L516 165"
+    stroke="#e5e2d7" opacity=".18"
+    stroke-width="12"/>
+
+  <path d="M449 66 L497 144"
+    stroke="#ffffff" opacity=".12"
+    stroke-width="4"/>
+
+</g>
+
+<g id="bedsideTable">
+
+  <rect x="410" y="233" width="145" height="20"
+    rx="3" fill="url(#wood)"/>
+
+  <rect x="420" y="252" width="125" height="74"
+    fill="#513422" stroke="#9b754b"/>
+
+  <rect x="428" y="262" width="109" height="28"
+    fill="#62412c" stroke="#8f6945"/>
+
+  <circle cx="482" cy="275" r="4"
+    fill="url(#gold)"/>
+
+  <rect x="423" y="325" width="10" height="32"
+    fill="#48301f"/>
+
+  <rect x="533" y="325" width="10" height="32"
+    fill="#48301f"/>
+
+</g>
+
+<g id="bedsideLamp">
+
+  <ellipse cx="482" cy="230" rx="25" ry="7"
+    fill="url(#gold)"/>
+
+  <rect x="479" y="186" width="6" height="45"
+    fill="url(#gold)"/>
+
+  <path d="M456 152 L508 152
+    L522 191 L442 191Z"
+    fill="#d7b98b" stroke="#9c774c"/>
+
+  ${[449,459,469,479,489,499,509].map(x =>
+    `<path d="M${x} 157 L${x} 190"
+      stroke="#a58b64" opacity=".6"/>`
+  ).join("")}
+
+</g>
+
+<g id="paintBoxDisplay">
+
+  <rect x="430" y="301" width="100" height="48"
+    rx="3" fill="url(#wood)"
+    stroke="#b48b51" stroke-width="2"/>
+
+  <rect x="436" y="307" width="88" height="34"
+    fill="#563923" stroke="#8b6c44"/>
+
+  <rect x="474" y="336" width="12" height="9"
+    fill="url(#gold)"/>
+
+  <text x="480" y="322"
+    text-anchor="middle"
+    fill="#d8bd8e" font-size="8"
+    font-family="Georgia">
+    COLOURS
+  </text>
+
+</g>
+
+${door(555,245,34,108,"bedroomExit")}
+
+`,
+"",
+"Examine the bed, mirror or paint box."
+);
+
+hot("bedDisplay", underBed);
+hot("bedroomMirror", examineMirror);
+hot("paintBoxDisplay", paintBox);
+hot("bedroomExit", room);
+
+$("back").hidden = false;
+
+scheduleMusicBreak();
+
+}
+
+function underBed() {
+
+show(
+"underBed",
+`
+<rect width="600" height="400" fill="#211711"/>
+
+<rect y="155" width="600" height="245"
+  fill="url(#wood)"/>
+
+<rect x="0" y="0" width="600" height="100"
+  fill="#cbbba0"/>
+
+<rect x="0" y="100" width="600" height="26"
+  fill="#513623"/>
+
+<rect x="35" y="90" width="18" height="210"
+  fill="url(#gold)"/>
+
+<rect x="547" y="90" width="18" height="210"
+  fill="url(#gold)"/>
+
+<ellipse cx="300" cy="220" rx="240" ry="85"
+  fill="#120d0a" opacity=".6"/>
+
+<g id="hiddenJournal"
+  transform="translate(195 185) rotate(-8 100 60)">
+
+  <rect x="0" y="0" width="210" height="135"
+    rx="6" fill="#542832"
+    stroke="#b08a4e" stroke-width="3"/>
+
+  <rect x="12" y="12" width="186" height="111"
+    rx="3" fill="none"
+    stroke="#a57d48"/>
+
+  <path d="M12 30 Q30 30 30 12
+    M180 12 Q180 30 198 30
+    M12 105 Q30 105 30 123
+    M180 123 Q180 105 198 105"
+    fill="none" stroke="#c19b5c"/>
+
+  <text x="105" y="65"
+    text-anchor="middle"
+    font-family="Georgia"
+    font-style="italic"
+    font-size="23" fill="#dfc69a">
+    Gill's Journal
+  </text>
+
+  <text x="105" y="88"
+    text-anchor="middle"
+    font-family="Georgia"
+    font-size="9" letter-spacing="3"
+    fill="#c9a779">
+    FRAGRANCES
+  </text>
+
+</g>
+
+${thirdSlipper ? slipper(465,260,30) : ""}
+
+`,
+"",
+"Open the journal."
+);
+
+hot("hiddenJournal", openJournal);
+
+}
+
+function openJournal() {
+
+show("journal","","","");
+
+$("scene").innerHTML = `
+<div class="journalPaper" id="journalPaper">
+
+  <div style="font-size:12px;letter-spacing:3px;">
+    GILL'S JOURNAL
+  </div>
+
+  <div style="font-size:10px;letter-spacing:2px;
+    margin-top:8px;color:#91795a;">
+    PECULIAR FRAGRANCES
+  </div>
+
+  <hr style="border:0;border-top:1px solid #ad9874;
+    margin:18px 0;">
+
+  <div id="journalNumber"
+    style="font-size:12px;color:#8e7554;">
+  </div>
+
+  <div class="journalRiddle" id="riddleText"></div>
+
+  <div class="journalAnswer" id="riddleAnswer"></div>
+
+  <button id="revealFragrance">
+    Reveal answer
+  </button>
+
+  <hr style="border:0;border-top:1px solid #ad9874;
+    margin:18px 0;">
+
+  <button id="previousRiddle">‹</button>
+
+  <span id="journalPageCount"
+    style="font-size:12px;">
+  </span>
+
+  <button id="nextRiddle">›</button>
+
+</div>
+`;
+
+function renderJournal() {
+
+  $("journalNumber").textContent =
+    "No. " + String(journalPage+1).padStart(2,"0");
+
+  $("riddleText").textContent =
+    fragranceRiddles[journalPage][0];
+
+  $("riddleAnswer").textContent = "";
+
+  $("revealFragrance").hidden = false;
+
+  $("journalPageCount").textContent =
+    (journalPage+1) + " / " + fragranceRiddles.length;
+
+  const paper = $("journalPaper");
+
+  paper.classList.remove("pageTurn");
+  void paper.offsetWidth;
+  paper.classList.add("pageTurn");
+
+}
+
+$("revealFragrance").onclick = () => {
+
+  $("riddleAnswer").textContent =
+    fragranceRiddles[journalPage][1];
+
+  $("revealFragrance").hidden = true;
+
+};
+
+$("nextRiddle").onclick = () => {
+
+  journalPage =
+    (journalPage+1) % fragranceRiddles.length;
+
+  renderJournal();
+
+};
+
+$("previousRiddle").onclick = () => {
+
+  journalPage =
+    (journalPage-1+fragranceRiddles.length)
+    % fragranceRiddles.length;
+
+  renderJournal();
+
+};
+
+renderJournal();
+
+}
+
+function examineMirror() {
+
+const elderlyWoman = Math.random() < .08;
+
+show(
+"bedroomMirror",
+`
+<rect width="600" height="400" fill="#38251e"/>
+
+<ellipse cx="300" cy="195" rx="163" ry="185"
+  fill="#49321e"/>
+
+<ellipse cx="300" cy="195" rx="153" ry="175"
+  fill="url(#gold)"/>
+
+<ellipse cx="300" cy="195" rx="137" ry="159"
+  fill="#72746b"/>
+
+<clipPath id="bedroomReflection">
+  <ellipse cx="300" cy="195" rx="137" ry="159"/>
+</clipPath>
+
+<g clip-path="url(#bedroomReflection)">
+
+  <rect x="160" y="30" width="280" height="330"
+    fill="#6e5c51"/>
+
+  <rect x="160" y="30" width="280" height="330"
+    fill="url(#wall)" opacity=".55"/>
+
+  <g opacity=".7"
+    transform="translate(430 95) scale(-.55 .55)">
+    ${bedArt().replace('id="bedDisplay"','')}
+  </g>
+
+  ${elderlyWoman ? `
+
+  <g>
+
+    <path d="M210 350 Q210 255 260 235
+      L340 235 Q390 255 390 350Z"
+      fill="#29272b"/>
+
+    <ellipse cx="300" cy="172" rx="69" ry="92"
+      fill="#242326"/>
+
+    <rect x="281" y="220" width="38" height="47"
+      rx="12" fill="#b6a08b"/>
+
+    <ellipse cx="300" cy="173" rx="49" ry="66"
+      fill="#c3ad96"/>
+
+    <path d="M251 153 Q247 91 300 94
+      Q355 95 352 155
+      Q327 113 303 126
+      Q276 112 251 153Z"
+      fill="#252326"/>
+
+    <path d="M254 145 Q240 191 255 239
+      L239 219 Q226 153 251 115Z"
+      fill="#252326"/>
+
+    <path d="M346 143 Q360 191 345 239
+      L361 219 Q374 153 349 115Z"
+      fill="#252326"/>
+
+    <path d="M266 153 Q278 147 289 154
+      M311 154 Q323 147 335 153"
+      stroke="#66574c" stroke-width="2"
+      fill="none"/>
+
+    <ellipse cx="278" cy="165" rx="9" ry="4"
+      fill="#655c50"/>
+
+    <ellipse cx="322" cy="165" rx="9" ry="4"
+      fill="#655c50"/>
+
+    <circle cx="278" cy="165" r="2.8"
+      fill="#292725"/>
+
+    <circle cx="322" cy="165" r="2.8"
+      fill="#292725"/>
+
+    <path d="M300 168 L295 190 L305 193"
+      stroke="#9d8674" fill="none"/>
+
+    <path d="M284 211 Q300 215 316 211"
+      stroke="#815d59" stroke-width="2"
+      fill="none"/>
+
+    <path d="M268 136 Q300 129 331 136
+      M271 143 Q300 137 328 143
+      M260 173 L268 177
+      M332 177 L340 173
+      M278 204 Q272 213 275 222
+      M322 204 Q328 213 325 222"
+      stroke="#988471" opacity=".7"
+      fill="none"/>
+
+  </g>
+
+  ` : ""}
+
+  <rect x="160" y="30" width="280" height="330"
+    fill="#a7b5ad" opacity=".14"/>
+
+  <path d="M180 60 L385 340"
+    stroke="#ffffff" stroke-width="16"
+    opacity=".08"/>
+
+</g>
+`,
+"",
+""
+);
+
+}
+
+function paintBox() {
+
+let index;
+
+do {
+  index = Math.floor(
+    Math.random()*botanicalPalettes.length
+  );
+} while(index === lastPalette);
+
+lastPalette = index;
+
+const p = botanicalPalettes[index];
+
+show(
+"paintBox",
+`
+<rect width="600" height="400" fill="#2e2019"/>
+
+<rect x="30" y="20" width="540" height="360"
+  rx="6" fill="url(#wood)"
+  stroke="#b18c57" stroke-width="5"/>
+
+<rect x="44" y="34" width="512" height="332"
+  fill="#4b3022" stroke="#8c6a42"/>
+
+<path d="M89 230
+  C55 130 150 65 280 68
+  C410 60 520 125 505 230
+  C490 315 370 345 265 320
+  C170 306 110 330 89 230Z
+
+  M447 245
+  A22 30 0 1 0 491 245
+  A22 30 0 1 0 447 245Z"
+
+  fill="#b38c5f"
+  fill-rule="evenodd"
+  stroke="#765332" stroke-width="4"/>
+
+${p.colours.map((c,i)=>`
+
+<g class="botanicalColour"
+  style="animation-delay:${i*.3}s"
+  transform="translate(${170+i*122} ${155+(i%2)*46})">
+
+  <path d="M-39 16
+    Q-52 -10 -24 -29
+    Q-4 -44 17 -28
+    Q47 -31 48 3
+    Q51 29 18 37
+    Q-15 44 -39 16Z"
+    fill="${c}" stroke="#30241d"
+    stroke-opacity=".2"/>
+
+  <path d="M-29 -9 Q-4 -32 24 -13
+    M-18 17 Q5 2 31 12"
+    stroke="#ffffff" stroke-width="5"
+    opacity=".22" fill="none"
+    stroke-linecap="round"/>
+
+</g>
+
+`).join("")}
+
+<g transform="rotate(-12 280 320)">
+
+  <rect x="115" y="315" width="345" height="8"
+    rx="4" fill="#493021"/>
+
+  <rect x="115" y="312" width="35" height="14"
+    fill="#bdb4a4"/>
+
+  <path d="M115 312 Q75 305 65 320
+    Q84 338 115 326Z"
+    fill="#9d8262"/>
+
+</g>
+
+${p.colours.map((c,i)=>`
+
+<g transform="translate(${145+i*145} 45)">
+
+  <rect x="-24" y="0" width="48" height="36"
+    rx="4" fill="#ded5bf"/>
+
+  <rect x="-24" y="8" width="48" height="17"
+    fill="${c}"/>
+
+  <rect x="-9" y="-8" width="18" height="10"
+    fill="#aca393"/>
+
+</g>
+
+`).join("")}
+
+`,
+p.name,
+p.description
+);
+
+const labels = p.colours.map((c,i)=>`
+
+<div style="flex:1;text-align:center;min-width:0;">
+
+  <div style="height:35px;background:${c};
+    border:1px solid #b69a70;">
+  </div>
+
+  <div style="font-size:11px;margin-top:5px;">
+    ${p.labels[i]}
+  </div>
+
+  <div style="font-size:10px;color:#ad9a7e;">
+    ${c}
+  </div>
+
+</div>
+
+`).join("");
+
+addControls(`
+
+<div style="font-style:italic;
+  font-size:12px;letter-spacing:2px;
+  margin-bottom:12px;">
+  ${p.flower.toUpperCase()}
+</div>
+
+<div style="display:flex;gap:5px;">
+  ${labels}
+</div>
+
+<button id="anotherFlower">
+  Another flower
+</button>
+
+<button id="copyBotanicalColours">
+  Copy colours
+</button>
+
+`);
+
+$("anotherFlower").onclick = paintBox;
+
+$("copyBotanicalColours").onclick = async () => {
+
+  const text = p.name + "\n" +
+    p.colours.map((c,i)=>
+      p.labels[i] + " — " + c
+    ).join("\n");
+
+  try {
+
+    await navigator.clipboard.writeText(text);
+
+    help("The colours have been copied.");
+
+  } catch {
+
+    help(p.colours.join(" · "));
+
+  }
+
+};
+
+}
+
+function scheduleMusicBreak() {
+
+clearTimeout(bedroomTimer);
+
+bedroomTimer = setTimeout(async () => {
+
+  if (
+    currentScene !== "bedroom" &&
+    currentScene !== "underBed" &&
+    currentScene !== "journal" &&
+    currentScene !== "bedroomMirror" &&
+    currentScene !== "paintBox"
+  ) return;
+
+  const music = $("music");
+
+  if (!music.paused && !musicInterrupted) {
+
+    musicInterrupted = true;
+
+    const previousVolume = music.volume;
+
+    try {
+
+      music.volume = 0;
+      await wait(180);
+
+      music.volume = previousVolume;
+      await wait(100);
+
+      music.volume = 0;
+      await wait(300);
+
+      music.volume = previousVolume;
+
+      if (!music.paused && music.currentTime > .4) {
+        music.currentTime -= .35;
+      }
+
+      await wait(220);
+
+      music.volume = 0;
+      await wait(850);
+
+    } finally {
+
+      music.volume = previousVolume;
+      musicInterrupted = false;
+
+    }
+
+  }
+
+  scheduleMusicBreak();
+
+}, 35000 + Math.random()*100000);
+
+}
+
+/* ADD THE SECOND TINY DOOR */
+
+const previousRoom = room;
+
+room = function() {
+
+  clearTimeout(bedroomTimer);
+
+  previousRoom();
+
+  const svg = $("scene").querySelector("svg");
+
+  if (!svg) return;
+
+  const group = document.createElementNS(
+    "http://www.w3.org/2000/svg","g"
+  );
+
+  group.innerHTML = door(
+    415, 322, 35, 63, "tinyBedroomDoor"
+  );
+
+  svg.appendChild(group);
+
+  hot("tinyBedroomDoor", bedroom);
+
+};
+
+/* BEDROOM NAVIGATION */
+
+const previousBack = $("back").onclick;
+
+$("back").onclick = function() {
+
+  if (busy) return;
+
+  if (currentScene === "journal") {
+
+    underBed();
+
+  } else if (
+    currentScene === "underBed" ||
+    currentScene === "bedroomMirror" ||
+    currentScene === "paintBox"
+  ) {
+
+    bedroom();
+
+  } else if (currentScene === "bedroom") {
+
+    room();
+
+  } else if (previousBack) {
+
+    previousBack.call(this);
+
+  }
+
+};
+
+/* NEW GUESTBOOK GIFTS */
+
+names.lollies = "Wrapped lollies";
+names.fan = "Spanish flamenco fan";
+
+const previousArt = art;
+
+art = function(id) {
+
+if (id === "lollies") {
+
+return `
+
+<g transform="translate(24 32) rotate(-20)">
+
+  <path d="M-12 -8 L0 0 L-12 8Z"
+    fill="#d9a3b4"/>
+
+  <ellipse cx="12" cy="0" rx="14" ry="10"
+    fill="#c54f70"/>
+
+  <path d="M24 0 L36 -8 L36 8Z"
+    fill="#d9a3b4"/>
+
+  <path d="M5 -5 Q12 -9 20 -4"
+    stroke="#ffffff" opacity=".5"
+    fill="none"/>
+
+</g>
+
+<g transform="translate(58 56) rotate(30)">
+
+  <path d="M-12 -8 L0 0 L-12 8Z"
+    fill="#e5c67a"/>
+
+  <ellipse cx="12" cy="0" rx="14" ry="10"
+    fill="#c99a3c"/>
+
+  <path d="M24 0 L36 -8 L36 8Z"
+    fill="#e5c67a"/>
+
+</g>
+
+<g transform="translate(20 73) rotate(-12)">
+
+  <path d="M-12 -8 L0 0 L-12 8Z"
+    fill="#a6c9b4"/>
+
+  <ellipse cx="12" cy="0" rx="14" ry="10"
+    fill="#5e9477"/>
+
+  <path d="M24 0 L36 -8 L36 8Z"
+    fill="#a6c9b4"/>
+
+</g>
+
+`;
+
+}
+
+if (id === "fan") {
+
+return `
+
+<path d="M50 87
+  L5 32
+  A70 70 0 0 1 95 32Z"
+  fill="#9d243b"
+  stroke="#332123" stroke-width="2"/>
+
+<path d="M5 32
+  A70 70 0 0 1 95 32
+  L89 40
+  A59 59 0 0 0 11 40Z"
+  fill="#241c21"/>
+
+${Array.from({length:13},(_,i)=>{
+
+  const a = (-130+i*80/12)*Math.PI/180;
+
+  return `
+  <path d="M50 87
+    L${50+69*Math.cos(a)}
+    ${87+69*Math.sin(a)}"
+    stroke="#332027"
+    stroke-width="1.5"/>
+  `;
+
+}).join("")}
+
+<path d="M50 87 L44 96
+  Q50 100 56 96Z"
+  fill="#352326"/>
+
+<circle cx="50" cy="87" r="3"
+  fill="#d0ac6b"/>
+
+`;
+
+}
+
+return previousArt(id);
+
+};
+
+/* REPLACE GUESTBOOK SUBMISSION */
+
+$("guestForm").onsubmit = function(event) {
+
+  event.preventDefault();
+
+  if (busy) return;
+
+  const name = $("guestName").value.trim();
+
+  if (!name) return;
+
+  const firstName =
+    name.toLowerCase().split(/\s+/)[0];
+
+  try {
+    localStorage.setItem("residenceGuest",name);
+  } catch {}
+
+  $("guestForm").hidden = true;
+
+  if (
+    firstName === "madeline" ||
+    firstName === "maddy"
+  ) {
+
+    giftDrawer(
+      ["button","coin","key","bead"],
+      "Here are some trinkets from a crow."
+    );
+
+  } else if (firstName.startsWith("al")) {
+
+    giftDrawer(
+      ["lipstick","dreamcatcher"],
+      "These are for you."
+    );
+
+  } else if (firstName.startsWith("d")) {
+
+    giftDrawer(
+      ["pen"],
+      "Something for you to write with."
+    );
+
+  } else if (firstName.startsWith("p")) {
+
+    giftDrawer(
+      ["lollies"],
+      "Something sweet for you."
+    );
+
+  } else if (firstName.startsWith("j")) {
+
+    giftDrawer(
+      ["fan"],
+      "I thought you might like this."
+    );
+
+  } else {
+
+    say("How lovely of you to visit, "+name+".");
+    help("");
+
+  }
+
+};
+
+if (currentScene === "room") room();
+
+})();
+</script>
+
 </body>
 </html>
