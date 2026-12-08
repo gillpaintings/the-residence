@@ -1,1 +1,543 @@
-  h
+  function art(id){
+const a={
+
+spoon:
+ell(50,25,14,20,'#bbbcb6')
++rect(46,43,8,48,'#a4a6a0'),
+
+ball:
+ell(50,50,32,32,'#a45148')
++ell(39,38,10,7,'#cb8274'),
+
+crow:
+path('M20 88Q25 20 80 9Q85 58 20 88Z','#25292b')
++path('M14 96L77 14','none','#79736a',2),
+
+seed:
+path('M50 12Q18 45 50 87Q82 45 50 12Z','#37332b')
++path('M50 18Q37 45 50 80','none','#c9bda4',3),
+
+rose:
+path('M50 45L45 92','none','#66765a',4)
++ell(50,30,24,19,'#9a3944')
++ell(50,26,14,12,'#c05a60'),
+
+horse:
+rect(8,15,84,70,'#c4b69e')
++path('M15 65L29 40L55 42L68 22L79 30L72 48L80 72H72L62 53H42L35 75H28L30 54Z','#6a5341'),
+
+boy:
+ell(50,25,18,20,'#d6b99a')
++path('M32 22Q30 0 50 4Q70 4 68 22L50 14Z','#c5ad76')
++ell(43,25,2,3,'#58788e')
++ell(57,25,2,3,'#58788e')
++rect(33,45,34,29,'#777b7a')
++path('M40 74v20M60 74v20','none','#4c5156',10),
+
+cups:
+path('M8 30H46L40 65H14Z','#c49a9d')
++path('M54 40H92L86 75H60Z','#91a69a')
++path('M45 35q18 0 4 18M91 45q15 0 3 18','none','#b7ac99',3),
+
+blue:
+path('M20 88Q25 20 80 9Q85 58 20 88Z','#6286a1')
++path('M14 96L77 14','none','#b0b8b7',2),
+
+scissors:
+ell(30,70,15,15,'#a5a5a0')
++ell(70,70,15,15,'#a5a5a0')
++ell(30,70,9,9,'#302823')
++ell(70,70,9,9,'#302823')
++path('M35 58L80 8L55 58L20 8L65 58','none','#c2c1ba',6),
+
+button:
+ell(50,50,30,30,'#b4b5ab')
++[42,58].flatMap(x=>[42,58].map(y=>
+ell(x,y,4,4,'#4b4b43'))).join(''),
+
+coin:
+ell(50,50,33,33,'#9d9484')
++ell(50,50,25,25,'#746b60'),
+
+key:
+ell(30,28,18,18,'#a9a69d')
++ell(30,28,10,10,'#302823')
++path('M42 40L80 80L90 70M72 72L82 62','none','#a9a69d',8),
+
+bead:
+ell(50,50,30,30,'#4b7291')
++ell(39,35,11,7,'#b9d0d7')
++ell(50,50,7,10,'#293c4a'),
+
+lipstick:
+rect(32,52,36,39,'#252322')
++rect(36,39,28,19,'#a7a39a')
++path('M40 39V18Q40 4 60 12V39Z','#a33845'),
+
+dream:
+ell(50,34,27,27,'#b6a78f')
++ell(50,34,23,23,'#3d3029')
++path('M50 10L73 47L27 47L50 10M25 24H75L50 58Z M32 54V85M50 60V95M68 54V85','none','#c9bba5',2),
+
+pen:
+path('M25 85L75 15','none','#242323',13)
++path('M25 85L16 96L29 89M69 22L78 29','none','#b9b4a7',4),
+
+fan:
+path('M50 86L5 39Q50 -10 95 39Z','#963943','#292321',3)
++Array.from({length:11},(_,i)=>
+path(`M50 86L${5+i*9} ${39-22*Math.sin(i*Math.PI/10)}`,
+'none','#b7a38f',1)).join(''),
+
+lollies:
+[25,50,75].map((x,i)=>
+path(`M${x-20} ${30+i*20}l40 -12v24Z`,
+['#b58da9','#b9a16c','#86a496'][i])
++ell(x,30+i*20,12,9,
+['#a46b91','#a8894e','#668e7d'][i])).join(''),
+
+marzipan:
+ell(30,60,20,20,'#cfa1a0')
++ell(70,48,20,20,'#d3b879')
++path('M30 40v-10M70 28v-10','none','#6e8050',4)
+
+};
+return a[id]||''
+}
+
+function icon(id,x=0,y=0,size=100){
+return `<svg x="${x}" y="${y}"
+width="${size}" height="${size}"
+viewBox="0 0 100 100">
+${art(id)}</svg>`
+}
+
+function drawInventory(){
+let p=$('inventory');
+p.replaceChildren();
+
+for(let id of inventory){
+let b=document.createElement('button');
+b.className='item'+(selected===id?' selected':'');
+b.title=names[id];
+b.setAttribute('aria-label',names[id]);
+b.innerHTML=icon(id);
+b.onclick=()=>{
+if(busy)return;
+selected=id;
+drawInventory();
+if(scene==='lift')place()
+};
+p.append(b)
+}
+}
+
+function dumbwaiter(){
+show('lift',
+rect(0,0,600,400,'#241c18')
++rect(140,15,320,370,'url(#wood)')
++rect(170,40,260,285,'#171411')
++group('tray',
+rect(180,286,240,15,'url(#wood)')
++group('liftItem',''))
++group('handle',rect(245,342,110,23,'url(#metal)')),
+'Place an object inside. Something else will be returned to you.',
+'Select an original object, then tap the handle.');
+hot('handle',exchange);
+place()
+}
+
+function place(){
+if($('liftItem')){
+$('liftItem').innerHTML=
+selected&&swaps[selected]&&inventory.has(selected)
+?icon(selected,225,130,150):''
+}
+}
+
+async function exchange(){
+if(!selected||!swaps[selected]||!inventory.has(selected)){
+help('Choose an original object first.');
+return
+}
+
+busy=true;
+let out=selected,incoming=swaps[out];
+
+$('tray').animate(
+[
+{transform:'translateY(0)'},
+{transform:'translateY(-260px)'}
+],
+{duration:1400,fill:'forwards'}
+);
+
+noise(1);
+await wait(1500);
+
+inventory.delete(out);
+selected=null;
+drawInventory();
+
+$('liftItem').innerHTML=icon(incoming,225,130,150);
+
+$('tray').animate(
+[
+{transform:'translateY(-260px)'},
+{transform:'translateY(0)'}
+],
+{duration:1400,fill:'forwards'}
+);
+
+await wait(1500);
+
+help('Tap the returned object to collect it.');
+
+$('liftItem').onclick=()=>{
+inventory.add(incoming);
+$('liftItem').innerHTML='';
+drawInventory();
+busy=false;
+help('Choose another object or return.')
+};
+
+$('liftItem').classList.add('hot')
+}
+
+function refreshments(welcome=false){
+if(absent)return;
+
+show('refreshments',
+rect(0,0,600,400,'#30241e')
++ell(300,310,270,50,'#71655a')
+
++group('coffee',
+cup(90,210)
++text(90,290,'Black coffee',13))
+
++group('cappuccino',
+cup(230,210)
++ell(230,210,14,4,'#e2d1b7')
++text(230,290,'Cappuccino',13))
+
++group('energy',
+rect(330,120,60,145,'#5c7479','#a4aaa5',1,8)
++text(360,195,'ENERGY',11)
++text(360,290,'Energy drink',13))
+
++group('cola',
+rect(470,120,60,145,'#923e45','#a4aaa5',1,8)
++text(500,195,'Cola',16)
++text(500,290,'Cola',13)),
+
+'Would you like something?',
+'Choose a drink, or return to the parlour.');
+
+for(let id of ['coffee','cappuccino','energy','cola']){
+hot(id,()=>drink(id))
+}
+}
+
+async function drink(id){
+
+let beverage='';
+
+if(id==='cola'||id==='energy'){
+
+beverage=
+rect(230,65,140,270,
+id==='cola'?'#923e45':'#5c7479',
+'#a4aaa5',2,12)
+
++ell(300,65,68,12,'url(#metal)')
++ell(300,335,68,10,'url(#metal)')
++text(300,205,id==='cola'?'Cola':'ENERGY',25)
+
++`<g class="steam">
+${ell(280,45,3,3,'#ddd5c7')}
+${ell(310,35,4,4,'#ddd5c7')}
+${ell(300,20,2,2,'#ddd5c7')}
+</g>`;
+
+}else{
+
+beverage=
+`<g transform="translate(300 200)
+scale(3) translate(-300 -200)">
+${cup(300,200)}
+${id==='cappuccino'
+?ell(300,200,14,4,'#e2d1b7'):''}
+</g>
+<g class="steam">
+${path('M280 180Q260 150 285 125M310 180Q330 150 305 125',
+'none','#c9bca9',3)}
+</g>`
+
+}
+
+show('drink',
+rect(0,0,600,400,'#30241e')
++beverage);
+
+busy=true;
+noise(1.5);
+await wait(2200);
+unlocked=true;
+busy=false;
+say('There you go.')
+}
+
+function cabinet(){
+if(!unlocked||absent)return;
+
+show('cabinet',
+rect(0,0,600,400,'#211a17')
++rect(120,15,360,370,'url(#wood)')
++rect(135,30,330,340,'#292825')
++path('M135 195H465','none','#6b5040',8)
+
++group('earring',
+ell(220,110,30,30,'#aaa69d')
++ell(220,110,24,24,'#292825')
++ell(220,145,8,10,'#ddd5c7'))
+
++group('tooth',
+path('M345 75Q370 60 395 75L385 145L372 115L360 145Z','#d9cfb9'))
+
++group('hotelKey',
+icon('key',155,220,100))
+
++group('doll',
+ell(380,248,27,32,'url(#skin)')
++path('M350 248Q340 205 380 205Q420 205 410 248L395 230H365Z','url(#hair)')
++ell(370,248,3,4,'#302823')
++ell(390,248,3,4,'#302823')
++path('M360 275H400L420 345H340Z','#896675')));
+
+for(let [id,line] of Object.entries({
+
+earring:'I still have the other one. Somewhere.',
+tooth:"It's mine.",
+hotelKey:"I don't think the hotel exists anymore.",
+doll:'She loves her dolls.'
+
+})){
+hot(id,()=>say(line))
+}
+}
+
+function guestbook(){
+
+show('guestbook',
+
+rect(0,0,600,400,'url(#wood)')
++rect(40,35,520,330,'#61343d')
+
++path('M55 48Q180 35 300 60V350Q180 325 55 350Z','#d9c8a5')
++path('M300 60Q420 35 545 48V350Q420 325 300 350Z','#e0d0af')
+
++text(175,100,'Visitors',23,'#71503d')
+
++Array.from({length:8},(_,i)=>
+path(`M80 ${130+i*25}H275`,
+'none','#b5a07b')).join('')
+
++text(425,145,'Welcome.',20,'#76503c')
++icon('pen',375,180,100),
+
+'Who has come to visit?');
+
+$('guest').hidden=false
+}
+
+$('guest').onsubmit=e=>{
+
+e.preventDefault();
+
+let n=$('name').value.trim()
+.toLowerCase().split(/\s+/)[0];
+
+if(!n)return;
+
+$('guest').hidden=true;
+
+let gifts=[];
+let line='How lovely of you to visit.';
+
+if(['madeline','maddy'].includes(n)){
+
+gifts=['button','coin','key','bead'];
+line='Here are some trinkets from a crow.';
+
+}else if(n.startsWith('al')){
+
+gifts=['lipstick','dream'];
+line='These are for you.';
+
+}else if(n.startsWith('d')){
+
+gifts=['pen'];
+line='Something for you to write with.';
+
+}else if(n.startsWith('j')){
+
+gifts=['fan'];
+line='I thought you might like this.';
+
+}else if(n.startsWith('p')){
+
+gifts=['lollies','marzipan'];
+line='Something sweet for you.';
+
+}
+
+gifts=gifts.filter(id=>!inventory.has(id));
+
+if(!gifts.length){
+say(line);
+return
+}
+
+drawer(gifts,line)
+};
+
+async function drawer(gifts,line){
+
+let s=Math.min(140,400/gifts.length);
+
+show('drawer',
+
+rect(0,0,600,400,'#292019')
++rect(65,45,470,310,'url(#wood)')
++rect(85,65,430,270,'url(#velvet)')
+
++gifts.map((id,i)=>
+group('gift-'+id,
+icon(id,100+i*400/gifts.length,200-s/2,s)
+)).join('')
+
++group('front',
+rect(65,45,470,310,'url(#wood)')
++path('M270 190Q300 225 330 190','none','#a7a39a',8)));
+
+busy=true;
+noise(1);
+
+$('front').animate(
+[
+{opacity:1},
+{opacity:0,transform:'translateY(80px)'}
+],
+{duration:1200,fill:'forwards'}
+);
+
+await wait(1200);
+
+$('front').remove();
+busy=false;
+
+say(line);
+help('Tap each gift to collect it.');
+
+for(let id of gifts){
+
+hot('gift-'+id,()=>{
+inventory.add(id);
+$('gift-'+id).remove();
+tone(600,.2,.025)
+})
+
+}
+}
+
+$('back').onclick=()=>{
+
+if(busy)return;
+
+if(['mirror','underBed'].includes(scene)){
+bedroom()
+}else{
+room()
+}
+
+};
+
+async function leave(){
+
+busy=true;
+visit++;
+
+clearTimeout(phoneTimer);
+stopRing();
+
+if(!absent){
+say("Okay. I'll be here.");
+await wait(1800)
+}
+
+let a=$('music');
+
+a.pause();
+a.currentTime=0;
+a.playbackRate=1;
+a.volume=.25;
+
+entrance();
+busy=false
+
+}
+
+function oddities(){
+
+setTimeout(async()=>{
+
+if(!busy&&['room','bedroom'].includes(scene)){
+
+let a=$('music');
+let v=visit;
+
+if(Math.random()<.6){
+
+$('scene').classList.add('flicker');
+
+setTimeout(()=>{
+$('scene').classList.remove('flicker')
+},1300);
+
+}else if(!a.paused){
+
+if(Math.random()<.5){
+
+a.playbackRate=.76;
+
+await wait(3000);
+
+if(v===visit)a.playbackRate=1
+
+}else{
+
+let vol=a.volume;
+a.volume=0;
+
+await wait(250);
+
+if(v===visit)a.volume=vol
+
+}
+
+}
+
+}
+
+oddities()
+
+},30000+Math.random()*65000)
+
+}
+
+entrance();
+oddities();
+
+</script>
+</body>
+</html>
