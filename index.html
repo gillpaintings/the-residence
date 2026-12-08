@@ -1,287 +1,265 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
-
+<title>The Residence</title>
 
 <style>
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 
 body{
-  margin:0;
-  min-height:100svh;
-  display:grid;
-  place-items:center;
-  background:radial-gradient(
-    ellipse,#35241c,#140d0a 70%,#080605
-  );
-  color:#d2b78c;
-  font-family:Georgia,serif;
+ margin:0;
+ min-height:100svh;
+ display:grid;
+ place-items:center;
+ background:radial-gradient(ellipse,#30201b,#140e0c 65%,#080605);
+ color:#d2b78c;
+ font-family:Georgia,serif;
 }
 
 main{
-  width:min(96vw,850px);
-  text-align:center;
-  padding:12px 0;
+ width:min(96vw,850px);
+ text-align:center;
+ padding:12px 0;
 }
 
 #screen{
-  border:7px ridge #96703c;
-  background:#17100d;
-  box-shadow:0 15px 50px #000;
-  overflow:hidden;
+ position:relative;
+ overflow:hidden;
+ border:8px ridge #96703c;
+ box-shadow:0 15px 50px #000;
+ background:#17100d;
 }
 
 #scene{
-  position:relative;
-  isolation:isolate;
+ position:relative;
+ isolation:isolate;
 }
 
-svg{
-  display:block;
-  width:100%;
-}
+svg{display:block;width:100%}
 
 #scene>svg{
-  filter:contrast(1.12) saturate(.8) sepia(.12);
-  animation:arrival .6s ease;
+ filter:contrast(1.12) saturate(.78) sepia(.12);
+ animation:arrival .65s ease;
+}
+
+#scene:before{
+ content:"";
+ position:absolute;
+ inset:0;
+ z-index:3;
+ pointer-events:none;
+ background:radial-gradient(ellipse,transparent 35%,#08040299);
 }
 
 #scene:after{
-  content:"";
-  position:absolute;
-  inset:0;
-  pointer-events:none;
-  background:
-    radial-gradient(
-      ellipse,transparent 35%,#08030280
-    ),
-    repeating-linear-gradient(
-      0deg,transparent 0px,
-      transparent 3px,#00000025 4px
-    );
+ content:"";
+ position:absolute;
+ inset:0;
+ z-index:4;
+ pointer-events:none;
+ background:repeating-linear-gradient(0deg,transparent 0px,transparent 2px,#00000020 3px,transparent 4px);
+ opacity:.45;
 }
 
 #caption{
-  background:#090605;
-  border:3px ridge #96703c;
-  min-height:48px;
-  margin:8px 0;
-  padding:12px;
-  font-size:15px;
-  line-height:1.5;
+ background:#080605;
+ border:3px ridge #96703c;
+ color:#d8bd90;
+ font-size:16px;
+ min-height:50px;
+ padding:14px 10px;
+ margin:8px 0;
 }
 
 #help{
-  color:#bba380;
-  font-size:11px;
-  padding:8px;
-  line-height:1.6;
+ font-size:11px;
+ color:#b39b79;
+ line-height:1.6;
+ padding:8px;
 }
 
-form{
-  position:relative;
-  z-index:10;
-  padding:8px;
-}
-
-input,button{
-  font-family:Georgia,serif;
-  font-size:16px;
-  color:#e1c69b;
-  background:#211510;
-  border:3px ridge #997343;
-  border-radius:0;
-  padding:10px;
-  margin:4px;
+button,input{
+ font:16px Georgia,serif;
+ background:#17100c;
+ border:3px ridge #8a683c;
+ color:#d8bd90;
+ border-radius:0;
+ padding:10px 16px;
+ margin:4px;
 }
 
 input{
-  width:210px;
-  max-width:90%;
-  pointer-events:auto;
-  user-select:text;
-  -webkit-user-select:text;
-  touch-action:auto;
+ position:relative;
+ z-index:10;
+ pointer-events:auto;
+ user-select:text;
+ -webkit-user-select:text;
+ width:180px;
+ max-width:60vw;
+}
+
+form{
+ position:relative;
+ z-index:10;
+ pointer-events:auto;
 }
 
 button,.hot{cursor:pointer}
 .hot:hover{filter:brightness(1.15)}
 
 #inventory{
-  display:flex;
-  justify-content:center;
-  flex-wrap:wrap;
-  gap:5px;
-  padding:8px;
-  background:#3d291c;
-  border:4px ridge #997343;
+ display:flex;
+ justify-content:center;
+ flex-wrap:wrap;
+ background:repeating-linear-gradient(90deg,#382317,#422b1b 4px,#2c1c13 8px);
+ border:5px ridge #96703c;
+ padding:8px;
+ gap:6px;
 }
 
 .item{
-  width:64px;
-  height:64px;
-  padding:5px;
-  margin:0;
-  background:radial-gradient(
-    ellipse,#58402c,#1c120e
-  );
+ width:64px;
+ height:64px;
+ padding:4px;
+ margin:0;
+ background:radial-gradient(ellipse,#443021,#17100c);
+ border:3px ridge #886338;
 }
 
 .item.selected{
-  border-color:#e0c58a;
-  background:#785b36;
+ background:#62442a;
+ border-color:#d7b77a;
 }
 
+#back{font-size:22px}
+
 .blink{
-  transform-box:fill-box;
-  transform-origin:center;
-  animation:blink 7s infinite;
+ transform-box:fill-box;
+ transform-origin:center;
+ animation:blink 7s infinite;
 }
 
 .wings{
-  transform-box:fill-box;
-  transform-origin:center;
-  animation:wings 5s infinite;
+ transform-box:fill-box;
+ transform-origin:center;
+ animation:wings 5s infinite;
 }
 
 .mist{
-  transform-box:fill-box;
-  transform-origin:center;
-  animation:mist 5s infinite alternate;
+ transform-box:fill-box;
+ transform-origin:center;
+ animation:mist 8s linear infinite;
 }
 
-.reveal{
-  animation:reveal 3s forwards;
-}
+.glow{animation:glow 3s infinite alternate}
+.reveal{animation:reveal 3s forwards}
 
-.steam{
-  animation:steam 3s infinite;
-}
+.steam{animation:steam 3s infinite}
 
-.bubble{
-  animation:bubble 2s infinite;
+.bubble{animation:bubble 2s infinite}
+
+.stream{
+ stroke-dasharray:220;
+ stroke-dashoffset:220;
+ animation:pour 3s forwards;
 }
 
 .liquid{
-  transform-box:fill-box;
-  transform-origin:bottom;
-  animation:fill 3s forwards;
+ transform-box:fill-box;
+ transform-origin:bottom;
+ animation:fill 3s forwards;
 }
 
-.stream{
-  stroke-dasharray:200;
-  stroke-dashoffset:200;
-  animation:pour 3s forwards;
-}
+.shutter{transition:transform 1s}
+.open .shutter{transform:translateY(-300px)}
+.tray{transition:transform 1.5s}
+.up .tray{transform:translateY(-300px)}
 
-.shutter{
-  transition:transform 1s;
-}
-
-.open .shutter{
-  transform:translateY(-300px);
-}
-
-.tray{
-  transition:transform 1.5s;
-}
-
-.up .tray{
-  transform:translateY(-300px);
-}
-
-.drawerFront{
-  transition:transform 1.8s;
-}
-
-.drawerOpen{
-  transform:translateY(280px);
-}
+.drawerFront{transition:transform 1.8s ease}
+.drawerOpen{transform:translateY(300px)}
 
 .leftDoor,.rightDoor{
-  transform-box:fill-box;
-  transition:transform 1.4s;
+ transition:transform 1.4s;
+ transform-box:fill-box;
 }
 
 .leftDoor{transform-origin:left}
 .rightDoor{transform-origin:right}
-
-.wardrobeOpen{
-  transform:scaleX(.05);
-}
+.wardrobeOpen{transform:scaleX(.05)}
 
 .ringing{
-  transform-box:fill-box;
-  transform-origin:center;
-  animation:ring .1s infinite alternate;
+ transform-box:fill-box;
+ transform-origin:center;
+ animation:ring .1s infinite alternate;
 }
 
 @keyframes arrival{
-  from{opacity:.3}
-  to{opacity:1}
+ from{opacity:.3}
+ to{opacity:1}
 }
 
 @keyframes blink{
-  0%,94%,100%{transform:scaleY(1)}
-  96%,98%{transform:scaleY(.08)}
+ 0%,94%,100%{transform:scaleY(1)}
+ 96%,98%{transform:scaleY(.08)}
 }
 
 @keyframes wings{
-  0%,92%,100%{transform:scaleX(1)}
-  94%,97%{transform:scaleX(.65)}
+ 0%,92%,100%{transform:scaleX(1)}
+ 94%,97%{transform:scaleX(.65)}
 }
 
 @keyframes mist{
-  from{
-    opacity:.25;
-    transform:scale(.8) rotate(-15deg)
-  }
-  to{
-    opacity:.9;
-    transform:scale(1.1) rotate(15deg)
-  }
+ from{transform:rotate(0deg)}
+ to{transform:rotate(360deg)}
+}
+
+@keyframes glow{
+ from{opacity:.2}
+ to{opacity:.9}
 }
 
 @keyframes reveal{
-  from{opacity:0;filter:blur(12px)}
-  to{opacity:1;filter:blur(0)}
+ from{opacity:0;filter:blur(10px)}
+ to{opacity:1;filter:blur(0)}
 }
 
 @keyframes steam{
-  from{opacity:0;transform:translateY(10px)}
-  50%{opacity:.7}
-  to{opacity:0;transform:translateY(-30px)}
+ from{opacity:0;transform:translateY(10px)}
+ 50%{opacity:.7}
+ to{opacity:0;transform:translateY(-30px)}
 }
 
 @keyframes bubble{
-  from{opacity:.1;transform:translateY(20px)}
-  30%{opacity:.8}
-  to{opacity:0;transform:translateY(-60px)}
-}
-
-@keyframes fill{
-  from{transform:scaleY(.02)}
-  to{transform:scaleY(1)}
+ from{transform:translateY(25px);opacity:.1}
+ 30%{opacity:.8}
+ to{transform:translateY(-65px);opacity:0}
 }
 
 @keyframes pour{
-  20%,85%{stroke-dashoffset:0}
-  100%{stroke-dashoffset:0;opacity:0}
+ 20%,85%{stroke-dashoffset:0}
+ 100%{opacity:0;stroke-dashoffset:0}
+}
+
+@keyframes fill{
+ from{transform:scaleY(.05)}
+ to{transform:scaleY(1)}
 }
 
 @keyframes ring{
-  from{transform:rotate(-3deg)}
-  to{transform:rotate(3deg)}
+ from{transform:rotate(-3deg)}
+ to{transform:rotate(3deg)}
 }
 
 @media(max-width:600px){
-  #screen{border-width:5px}
-  #caption{font-size:13px}
-  .item{width:48px;height:48px}
+ #screen{border-width:5px}
+ #caption{font-size:13px;min-height:42px}
+ .item{width:49px;height:49px}
+ #inventory{padding:6px;gap:4px}
 }
 </style>
 </head>
@@ -291,55 +269,39 @@ button,.hot{cursor:pointer}
 <main>
 
 <div id="screen">
-  <div id="scene"></div>
+ <div id="scene"></div>
 </div>
 
-<div id="caption"></div>
+<div id="caption" aria-live="polite"></div>
 <div id="help"></div>
 
 <form id="passwordForm" hidden>
-  <input
-    id="password"
-    type="password"
-    placeholder="Password"
-    autocomplete="off"
-    autocapitalize="none"
-    spellcheck="false"
-    required>
-  <button type="submit">Enter</button>
+ <input id="password"
+ type="password"
+ placeholder="Password"
+ autocomplete="off"
+ required>
+ <button type="submit">Enter</button>
 </form>
 
 <form id="guestForm" hidden>
-  <input
-    id="guestName"
-    type="text"
-    placeholder="Your name"
-    maxlength="60"
-    required>
-  <button type="submit">
-    Sign the guestbook
-  </button>
+ <input id="guestName"
+ type="text"
+ placeholder="Your name"
+ autocomplete="off"
+ maxlength="60"
+ required>
+ <button type="submit">Sign the guestbook</button>
 </form>
 
-<button id="decline" hidden>
-  No, thank you.
-</button>
-
-<button id="enter" hidden>
-  Enter the parlour
-</button>
+<button id="decline" hidden>No, thank you.</button>
+<button id="enter" hidden>Enter the parlour</button>
 
 <div id="inventory" hidden></div>
 
-<button id="back" hidden>
-  ↩ Return
-</button>
+<button id="back" hidden>↩ Return</button>
 
-<audio id="music"
-  src="123Audio.mp3"
-  loop
-  preload="auto">
-</audio>
+<audio id="music" src="123Audio.mp3" loop preload="auto"></audio>
 
 </main>
 
@@ -354,2502 +316,1434 @@ let absent=false;
 let unlocked=false;
 let welcome=false;
 let selected=null;
-let scene='entrance';
+let currentScene='entrance';
+let ringing=false;
 let phoneTimer;
 let ringTimer;
-let ringing=false;
 let audioContext;
-let lastFortune=-1;
-let lastInitial='';
+let previousFortune=-1;
+let previousInitial='';
 
-const originals=[
-  'spoon','ball','crow','seed','rose'
-];
+const originals=['spoon','ball','crow','seed','rose'];
 
 let inventory=new Set(originals);
 
 const swaps={
-  spoon:'horse',
-  ball:'boy',
-  crow:'cups',
-  seed:'blue',
-  rose:'scissors'
+ spoon:'horse',
+ ball:'boy',
+ crow:'cups',
+ seed:'blue',
+ rose:'scissors'
 };
 
 const names={
-  spoon:'Silver spoon',
-  ball:'Small red rubber ball',
-  crow:'Crow feather',
-  seed:'Sunflower seed',
-  rose:'Red rose',
-  horse:'Photograph of a horse',
-  boy:'Blonde boy doll',
-  cups:'Two mismatched teacups',
-  blue:'Blue feather',
-  scissors:'Antique scissors',
-  button:'Silver button',
-  coin:'Old coin',
-  key:'Little key',
-  bead:'Blue glass bead',
-  lipstick:'Vintage red lipstick',
-  dreamcatcher:'Dreamcatcher',
-  pen:'Black and gold fountain pen'
+ spoon:'Silver spoon',
+ ball:'Small red rubber ball',
+ crow:'Crow feather',
+ seed:'Sunflower seed',
+ rose:'Red rose',
+ horse:'Photograph of a horse',
+ boy:'Blonde boy doll',
+ cups:'Two mismatched teacups',
+ blue:'Blue feather',
+ scissors:'Antique scissors',
+ button:'Silver button',
+ coin:'Old coin',
+ key:'Little key',
+ bead:'Blue glass bead',
+ lipstick:'Vintage red lipstick',
+ dreamcatcher:'Dreamcatcher',
+ pen:'Black and gold fountain pen'
 };
 
 const fortunes=[
-  'Something beautiful is happening without your knowledge.',
-  'Do not purchase the second lamp.',
-  'A woman named Margaret knows something.',
-  'You will find a reason to stay home.',
-  'Something you lost is still underneath something else.',
-  'You will soon misplace something of no importance.'
+ 'Something beautiful is happening without your knowledge.',
+ 'Do not purchase the second lamp.',
+ 'A woman named Margaret knows something.',
+ 'You will find a reason to stay home.',
+ 'Something you lost is still underneath something else.',
+ 'You will soon misplace something of no importance.'
 ];
 
+/* SOUND */
+
 function sound(f,d=.2,v=.05){
-  try{
-    audioContext=audioContext||
-      new(window.AudioContext||
-      window.webkitAudioContext)();
-
-    audioContext.resume();
-
-    const o=audioContext.createOscillator();
-    const g=audioContext.createGain();
-
-    o.type='triangle';
-    o.frequency.value=f;
-
-    g.gain.setValueAtTime(
-      v,audioContext.currentTime
-    );
-
-    g.gain.exponentialRampToValueAtTime(
-      .001,audioContext.currentTime+d
-    );
-
-    o.connect(g);
-    g.connect(audioContext.destination);
-    o.start();
-    o.stop(audioContext.currentTime+d);
-
-  }catch(e){}
+ try{
+  audioContext??=new(window.AudioContext||window.webkitAudioContext)();
+  audioContext.resume();
+  const o=audioContext.createOscillator();
+  const g=audioContext.createGain();
+  o.type='triangle';
+  o.frequency.value=f;
+  g.gain.setValueAtTime(v,audioContext.currentTime);
+  g.gain.exponentialRampToValueAtTime(.001,audioContext.currentTime+d);
+  o.connect(g);
+  g.connect(audioContext.destination);
+  o.start();
+  o.stop(audioContext.currentTime+d);
+ }catch(e){}
 }
 
 function noise(d=1,v=.035){
-  try{
-    audioContext=audioContext||
-      new(window.AudioContext||
-      window.webkitAudioContext)();
-
-    audioContext.resume();
-
-    const b=audioContext.createBuffer(
-      1,
-      Math.floor(audioContext.sampleRate*d),
-      audioContext.sampleRate
-    );
-
-    const a=b.getChannelData(0);
-
-    for(let i=0;i<a.length;i++){
-      a[i]=Math.random()*2-1;
-    }
-
-    const s=audioContext.createBufferSource();
-    const f=audioContext.createBiquadFilter();
-    const g=audioContext.createGain();
-
-    s.buffer=b;
-    f.type='lowpass';
-    f.frequency.value=1400;
-    g.gain.value=v;
-
-    s.connect(f);
-    f.connect(g);
-    g.connect(audioContext.destination);
-    s.start();
-
-  }catch(e){}
+ try{
+  audioContext??=new(window.AudioContext||window.webkitAudioContext)();
+  audioContext.resume();
+  const b=audioContext.createBuffer(1,Math.floor(audioContext.sampleRate*d),audioContext.sampleRate);
+  const a=b.getChannelData(0);
+  for(let i=0;i<a.length;i++)a[i]=Math.random()*2-1;
+  const s=audioContext.createBufferSource();
+  const f=audioContext.createBiquadFilter();
+  const g=audioContext.createGain();
+  s.buffer=b;
+  f.type='lowpass';
+  f.frequency.value=1500;
+  g.gain.value=v;
+  s.connect(f);
+  f.connect(g);
+  g.connect(audioContext.destination);
+  s.start();
+ }catch(e){}
 }
 
-const defs=`
+/* TEXTURES */
 
+const defs=`
 <defs>
 
-<pattern id="wall" width="44" height="58"
-  patternUnits="userSpaceOnUse">
-
-  <rect width="44" height="58" fill="#51312b"/>
-
-  <path d="M22 3Q3 12 22 29Q41 12 22 3
-    M22 29Q3 46 22 55Q41 46 22 29"
-    fill="none" stroke="#92704b"
-    opacity=".5"/>
-
-  <path d="M22 10Q10 18 22 25Q34 18 22 10Z
-    M22 35Q10 43 22 50Q34 43 22 35Z"
-    fill="#8c5550" opacity=".65"/>
-
-  <circle cx="22" cy="29" r="2"
-    fill="#b28b5a"/>
-
+<pattern id="wall" width="44" height="58" patternUnits="userSpaceOnUse">
+ <rect width="44" height="58" fill="#51312b"/>
+ <path d="M22 3Q3 12 22 29Q41 12 22 3 M22 29Q3 46 22 55Q41 46 22 29" fill="none" stroke="#92704b" stroke-width="1.2" opacity=".45"/>
+ <path d="M22 10Q10 18 22 25Q34 18 22 10Z M22 35Q10 43 22 50Q34 43 22 35Z" fill="#8c5550"/>
+ <circle cx="22" cy="29" r="2" fill="#b28b5a"/>
 </pattern>
 
-<pattern id="wood" width="55" height="120"
-  patternUnits="userSpaceOnUse">
-
-  <rect width="55" height="120" fill="#62412a"/>
-
-  <path d="M5 0Q15 40 5 80T5 160
-    M12 0Q20 40 12 80T12 160
-    M24 0Q12 40 24 80T24 160
-    M33 0Q40 40 33 80T33 160
-    M46 0Q35 40 46 80T46 160"
-    stroke="#302015" opacity=".5"
-    fill="none"/>
-
-  <ellipse cx="28" cy="65" rx="8" ry="20"
-    stroke="#382417" opacity=".4"
-    fill="none"/>
-
+<pattern id="wood" width="55" height="120" patternUnits="userSpaceOnUse">
+ <rect width="55" height="120" fill="#62412a"/>
+ <path d="M5 0Q15 40 5 80T5 160 M12 0Q20 40 12 80T12 160 M24 0Q12 40 24 80T24 160 M33 0Q40 40 33 80T33 160 M46 0Q35 40 46 80T46 160" stroke="#2f1c12" stroke-width="1.4" opacity=".6" fill="none"/>
+ <path d="M8 0Q18 40 8 80T8 160 M29 0Q17 40 29 80T29 160 M49 0Q38 40 49 80T49 160" stroke="#ae7b46" opacity=".3" fill="none"/>
+ <ellipse cx="28" cy="65" rx="8" ry="20" stroke="#382417" opacity=".4" fill="none"/>
 </pattern>
 
 <linearGradient id="velvet">
-  <stop stop-color="#19090d"/>
-  <stop offset=".2" stop-color="#873c48"/>
-  <stop offset=".4" stop-color="#351119"/>
-  <stop offset=".6" stop-color="#76303b"/>
-  <stop offset=".8" stop-color="#351119"/>
-  <stop offset="1" stop-color="#19090d"/>
+ <stop stop-color="#17090d"/>
+ <stop offset=".12" stop-color="#502027"/>
+ <stop offset=".25" stop-color="#8c3d48"/>
+ <stop offset=".38" stop-color="#321117"/>
+ <stop offset=".52" stop-color="#79313c"/>
+ <stop offset=".65" stop-color="#250d13"/>
+ <stop offset=".82" stop-color="#61252f"/>
+ <stop offset="1" stop-color="#19090d"/>
 </linearGradient>
 
 <linearGradient id="gold">
-  <stop stop-color="#49301b"/>
-  <stop offset=".25" stop-color="#d5ae6b"/>
-  <stop offset=".5" stop-color="#896336"/>
-  <stop offset=".75" stop-color="#c7a05d"/>
-  <stop offset="1" stop-color="#49301b"/>
+ <stop stop-color="#49301b"/>
+ <stop offset=".25" stop-color="#b78c4d"/>
+ <stop offset=".45" stop-color="#dfbc78"/>
+ <stop offset=".65" stop-color="#76512b"/>
+ <stop offset="1" stop-color="#3d2817"/>
 </linearGradient>
 
 <linearGradient id="pink">
-  <stop stop-color="#60333f"/>
-  <stop offset=".5" stop-color="#b18089"/>
-  <stop offset="1" stop-color="#58313d"/>
+ <stop stop-color="#60333f"/>
+ <stop offset=".5" stop-color="#b18089"/>
+ <stop offset="1" stop-color="#58313d"/>
 </linearGradient>
 
-<radialGradient id="skin" cx=".35" cy=".3">
-  <stop stop-color="#efdbc1"/>
-  <stop offset=".6" stop-color="#c4a68c"/>
-  <stop offset="1" stop-color="#876151"/>
+<radialGradient id="skin" cx=".35" cy=".28">
+ <stop stop-color="#f0d8bb"/>
+ <stop offset=".5" stop-color="#c9aa90"/>
+ <stop offset="1" stop-color="#785747"/>
 </radialGradient>
 
 <linearGradient id="cloth">
-  <stop stop-color="#8e7d65"/>
-  <stop offset=".45" stop-color="#ded1b4"/>
-  <stop offset="1" stop-color="#998267"/>
+ <stop stop-color="#81705b"/>
+ <stop offset=".4" stop-color="#ded1b4"/>
+ <stop offset="1" stop-color="#998267"/>
 </linearGradient>
 
 <radialGradient id="light">
-  <stop stop-color="#f5bd66" stop-opacity=".4"/>
-  <stop offset="1" stop-color="#b16c30"
-    stop-opacity="0"/>
+ <stop stop-color="#f5bd66" stop-opacity=".4"/>
+ <stop offset="1" stop-color="#b16c30" stop-opacity="0"/>
 </radialGradient>
 
 <radialGradient id="black">
-  <stop stop-color="#655a4d"/>
-  <stop offset=".4" stop-color="#292520"/>
-  <stop offset="1" stop-color="#080706"/>
+ <stop stop-color="#655a4d"/>
+ <stop offset=".3" stop-color="#2d2923"/>
+ <stop offset="1" stop-color="#080706"/>
 </radialGradient>
 
 <radialGradient id="egg">
-  <stop stop-color="#f4e9ce"/>
-  <stop offset=".7" stop-color="#cbbfa4"/>
-  <stop offset="1" stop-color="#8b795e"/>
+ <stop stop-color="#f0e6ca"/>
+ <stop offset=".65" stop-color="#d0c4a7"/>
+ <stop offset="1" stop-color="#8b795e"/>
 </radialGradient>
 
-<radialGradient id="crystal" cx=".35" cy=".28">
-  <stop stop-color="#c4c3bd"/>
-  <stop offset=".3" stop-color="#8c929c"/>
-  <stop offset=".65" stop-color="#555367"/>
-  <stop offset="1" stop-color="#17131f"/>
+<radialGradient id="crystal" cx=".35" cy=".25">
+ <stop stop-color="#c8c5b9"/>
+ <stop offset=".3" stop-color="#8c929c"/>
+ <stop offset=".65" stop-color="#555367"/>
+ <stop offset="1" stop-color="#17131f"/>
 </radialGradient>
 
 <radialGradient id="fog">
-  <stop stop-color="#ddd2f1" stop-opacity=".9"/>
-  <stop offset=".5" stop-color="#b1a1c8"
-    stop-opacity=".45"/>
-  <stop offset="1" stop-color="#817593"
-    stop-opacity="0"/>
+ <stop stop-color="#e2d7f5" stop-opacity=".8"/>
+ <stop offset="1" stop-color="#817593" stop-opacity="0"/>
 </radialGradient>
 
-<filter id="shadow" x="-30%" y="-30%"
-  width="160%" height="160%">
-
-  <feDropShadow dx="4" dy="7"
-    stdDeviation="4"
-    flood-color="#080503"
-    flood-opacity=".7"/>
-
+<filter id="shadow" x="-30%" y="-30%" width="160%" height="160%">
+ <feDropShadow dx="4" dy="7" stdDeviation="4" flood-color="#080503" flood-opacity=".7"/>
 </filter>
 
 <filter id="grain">
-
-  <feTurbulence type="fractalNoise"
-    baseFrequency=".65"
-    numOctaves="3" seed="14"/>
-
-  <feColorMatrix type="saturate" values="0"/>
-
+ <feTurbulence type="fractalNoise" baseFrequency=".65" numOctaves="3" seed="14"/>
+ <feColorMatrix type="saturate" values="0"/>
 </filter>
 
-</defs>
+</defs>`;
 
-`;
+/* SCENE ENGINE */
 
 function say(t=''){
-  $('caption').textContent=t;
+ $('caption').textContent=t;
 }
 
 function help(t=''){
-  $('help').textContent=t;
+ $('help').textContent=t;
 }
 
 function show(name,art,text='',instructions=''){
-
-  scene=name;
-
-  $('passwordForm').hidden=true;
-  $('guestForm').hidden=true;
-  $('decline').hidden=true;
-  $('enter').hidden=true;
-
-  $('scene').innerHTML=`
-
-    <svg viewBox="0 0 600 400"
-      xmlns="http://www.w3.org/2000/svg">
-
-      ${defs}
-      ${art}
-
-      <rect width="600" height="400"
-        filter="url(#grain)"
-        opacity=".09"
-        pointer-events="none"/>
-
-    </svg>
-
-  `;
-
-  $('back').hidden=
-    name==='entrance'||
-    name==='room'||
-    welcome;
-
-  say(text);
-  help(instructions);
+ currentScene=name;
+ $('scene').innerHTML=`
+ <svg viewBox="0 0 600 400" xmlns="http://www.w3.org/2000/svg">
+ ${defs}
+ ${art}
+ <rect width="600" height="400" filter="url(#grain)" opacity=".09" pointer-events="none"/>
+ </svg>`;
+ $('guestForm').hidden=true;
+ $('passwordForm').hidden=true;
+ $('decline').hidden=true;
+ $('enter').hidden=true;
+ $('back').hidden=name==='room'||name==='entrance'||welcome;
+ say(text);
+ help(instructions);
 }
 
 function hot(id,action){
-
-  const el=$(id);
-
-  if(!el)return;
-
-  el.classList.add('hot');
-  el.setAttribute('role','button');
-  el.setAttribute('tabindex','0');
-  el.setAttribute('aria-label',id);
-
-  el.onclick=()=>{
-    if(!busy)action();
-  };
-
-  el.onkeydown=e=>{
-    if(e.key==='Enter'||e.key===' '){
-      e.preventDefault();
-      if(!busy)action();
-    }
-  };
+ const e=$(id);
+ if(!e)return;
+ e.classList.add('hot');
+ e.setAttribute('role','button');
+ e.setAttribute('tabindex','0');
+ e.setAttribute('aria-label',id);
+ e.onclick=()=>{if(!busy)action()};
+ e.onkeydown=event=>{
+  if(event.key==='Enter'||event.key===' '){
+   event.preventDefault();
+   if(!busy)action();
+  }
+ };
 }
 
 function backdrop(){
-
-  return `
-
-    <rect width="600" height="400"
-      fill="url(#wall)"/>
-
-    <rect y="280" width="600" height="120"
-      fill="url(#wood)"/>
-
-    <path d="M0 280H600M0 320H600
-      M0 360H600M100 400L240 280
-      M300 400V280M500 400L360 280"
-      stroke="#302015" stroke-width="2"/>
-
-    <rect y="275" width="600" height="9"
-      fill="#342016"/>
-
-  `;
-}
-
-function curtains(){
-
-  return `
-
-    <g pointer-events="none">
-
-      <path d="M0 0H90Q35 110 35 400H0Z
-        M600 0H510Q565 110 565 400H600Z"
-        fill="url(#velvet)"/>
-
-      <path d="M0 0Q150 60 300 0
-        Q450 60 600 0"
-        fill="url(#velvet)"/>
-
-      <path d="M0 150L35 175
-        M600 150L565 175"
-        stroke="#b58a4d" stroke-width="5"/>
-
-    </g>
-
-  `;
+ return `
+ <rect width="600" height="400" fill="url(#wall)"/>
+ <rect y="280" width="600" height="120" fill="url(#wood)"/>
+ <path d="M0 280H600 M0 320H600 M0 360H600 M100 400L240 280 M300 400V280 M500 400L360 280" stroke="#302015" stroke-width="2"/>
+ <rect y="275" width="600" height="9" fill="#342016"/>
+ `;
 }
 
 function door(x,y,w,h,id){
-
-  return `
-
-    <g id="${id}" filter="url(#shadow)">
-
-      <rect x="${x-5}" y="${y-5}"
-        width="${w+10}" height="${h+5}"
-        fill="url(#gold)"/>
-
-      <rect x="${x}" y="${y}"
-        width="${w}" height="${h}"
-        fill="url(#pink)"/>
-
-      <rect x="${x+w*.13}" y="${y+h*.1}"
-        width="${w*.74}" height="${h*.48}"
-        fill="#282b26"
-        stroke="#704752" stroke-width="3"/>
-
-      <rect x="${x+w*.13}" y="${y+h*.7}"
-        width="${w*.74}" height="${h*.23}"
-        fill="none"
-        stroke="#704752" stroke-width="3"/>
-
-      <circle cx="${x+w*.17}"
-        cy="${y+h*.62}"
-        r="${Math.max(2,w*.04)}"
-        fill="url(#gold)"/>
-
-    </g>
-
-  `;
+ return `
+ <g id="${id}" filter="url(#shadow)">
+ <rect x="${x-5}" y="${y-5}" width="${w+10}" height="${h+5}" fill="url(#gold)"/>
+ <rect x="${x}" y="${y}" width="${w}" height="${h}" fill="url(#pink)"/>
+ <rect x="${x+w*.13}" y="${y+h*.09}" width="${w*.74}" height="${h*.48}" fill="#252a25" stroke="#704752" stroke-width="4"/>
+ <rect x="${x+w*.13}" y="${y+h*.7}" width="${w*.74}" height="${h*.23}" fill="none" stroke="#704752" stroke-width="3"/>
+ <circle cx="${x+w*.17}" cy="${y+h*.61}" r="${Math.max(2,w*.04)}" fill="url(#gold)"/>
+ </g>`;
 }
+
+function curtains(){
+ return `
+ <g pointer-events="none">
+ <path d="M0 0H95Q35 110 35 400H0Z M600 0H505Q565 110 565 400H600Z" fill="url(#velvet)"/>
+ <path d="M0 0Q150 60 300 0Q450 60 600 0" fill="url(#velvet)"/>
+ <path d="M0 150L35 175 M600 150L565 175" stroke="#b58a4d" stroke-width="5"/>
+ </g>`;
+}
+
+/* GILL THE CLOWN */
 
 function doll(){
-
-  return `
-
-    <path d="M42 140L35 198H53
-      L65 155L77 198H95L87 140"
-      fill="url(#cloth)"/>
-
-    <ellipse cx="44" cy="200"
-      rx="14" ry="6" fill="#211713"/>
-
-    <ellipse cx="86" cy="200"
-      rx="14" ry="6" fill="#211713"/>
-
-    <path d="M45 91L22 145L35 151L57 110
-      M85 91L108 145L95 151L73 110"
-      fill="url(#cloth)"/>
-
-    <circle cx="28" cy="150"
-      r="7" fill="url(#skin)"/>
-
-    <circle cx="102" cy="150"
-      r="7" fill="url(#skin)"/>
-
-    <path d="M43 90H87L92 159
-      Q65 170 38 159Z"
-      fill="url(#cloth)"/>
-
-    <circle cx="65" cy="122"
-      r="6" fill="#34251d"/>
-
-    <circle cx="65" cy="145"
-      r="6" fill="#34251d"/>
-
-    <path d="M28 91L40 80L49 88
-      L57 80L65 90L74 80L84 88L96 91
-      L87 108L75 101L65 111L53 101L42 108Z"
-      fill="url(#cloth)"
-      stroke="#8b795e"/>
-
-    <path d="M24 48Q19 5 65 5
-      Q111 5 106 48L110 85
-      Q94 96 81 84H49Q35 96 20 85Z"
-      fill="#1d1816"/>
-
-    <ellipse cx="65" cy="51"
-      rx="31" ry="36"
-      fill="url(#skin)"/>
-
-    <path d="M34 40Q26 12 65 12
-      Q103 12 96 40L84 34L75 40
-      L65 33L55 40L45 34Z"
-      fill="#201916"/>
-
-    <g class="blink">
-
-      <ellipse cx="51" cy="51"
-        rx="7" ry="6" fill="#ded0b9"/>
-
-      <ellipse cx="79" cy="51"
-        rx="7" ry="6" fill="#ded0b9"/>
-
-      <ellipse cx="51" cy="51"
-        rx="4.5" ry="5.5" fill="#30251f"/>
-
-      <ellipse cx="79" cy="51"
-        rx="4.5" ry="5.5" fill="#30251f"/>
-
-      <circle cx="52" cy="49"
-        r="1.5" fill="#eee2cc"/>
-
-      <circle cx="80" cy="49"
-        r="1.5" fill="#eee2cc"/>
-
-    </g>
-
-    <ellipse cx="43" cy="65"
-      rx="8" ry="5" fill="#a64c50"/>
-
-    <ellipse cx="87" cy="65"
-      rx="8" ry="5" fill="#a64c50"/>
-
-    <path d="M51 60L47 70L55 65
-      M79 60L83 70L75 65"
-      fill="#493833"/>
-
-    <path d="M56 77Q65 67 74 77
-      Q65 80 56 77"
-      fill="#913c43"/>
-
-    <path d="M32 22L65 -40L98 22Z"
-      fill="url(#cloth)"
-      stroke="#78674f"/>
-
-    <circle cx="65" cy="-40"
-      r="8" fill="#3c2923"/>
-
-  `;
+ return `
+ <path d="M42 140L35 198H53L65 155L77 198H95L87 140" fill="url(#cloth)"/>
+ <ellipse cx="44" cy="200" rx="14" ry="6" fill="#211713"/>
+ <ellipse cx="86" cy="200" rx="14" ry="6" fill="#211713"/>
+ <path d="M45 91L22 145L35 151L57 110 M85 91L108 145L95 151L73 110" fill="url(#cloth)" stroke="#85715b"/>
+ <circle cx="28" cy="150" r="7" fill="url(#skin)"/>
+ <circle cx="102" cy="150" r="7" fill="url(#skin)"/>
+ <path d="M43 90H87L92 159Q65 170 38 159Z" fill="url(#cloth)"/>
+ <circle cx="65" cy="122" r="6" fill="#34251d"/>
+ <circle cx="65" cy="145" r="6" fill="#34251d"/>
+ <path d="M28 91L40 80L49 88L57 80L65 90L74 80L84 88L96 91L87 108L75 101L65 111L53 101L42 108Z" fill="url(#cloth)" stroke="#8b795e"/>
+ <path d="M24 48Q19 5 65 5Q111 5 106 48L110 85Q94 96 81 84H49Q35 96 20 85Z" fill="#201916"/>
+ <ellipse cx="65" cy="51" rx="31" ry="36" fill="url(#skin)"/>
+ <path d="M34 40Q26 12 65 12Q103 12 96 40L84 34L75 40L65 33L55 40L45 34Z" fill="#201916"/>
+ <g class="blink">
+ <ellipse cx="51" cy="51" rx="7" ry="6" fill="#d9c8b0"/>
+ <ellipse cx="79" cy="51" rx="7" ry="6" fill="#d9c8b0"/>
+ <ellipse cx="51" cy="51" rx="4.5" ry="5.5" fill="#30251f"/>
+ <ellipse cx="79" cy="51" rx="4.5" ry="5.5" fill="#30251f"/>
+ <circle cx="52" cy="49" r="1.5" fill="#eee2cc"/>
+ <circle cx="80" cy="49" r="1.5" fill="#eee2cc"/>
+ </g>
+ <ellipse cx="43" cy="65" rx="8" ry="5" fill="#a64c50"/>
+ <ellipse cx="87" cy="65" rx="8" ry="5" fill="#a64c50"/>
+ <path d="M51 60L47 70L55 65 M79 60L83 70L75 65" fill="#493833"/>
+ <path d="M56 77Q65 67 74 77Q65 80 56 77" fill="#913c43"/>
+ <path d="M32 22L65 -40L98 22Z" fill="url(#cloth)" stroke="#78674f"/>
+ <circle cx="65" cy="-40" r="8" fill="#3c2923"/>
+ `;
 }
+
+/* BUTTERFLIES */
 
 function butterfly(c,a){
-
-  return `
-
-    <g class="wings">
-
-      <path d="M0 0C-13 -28 -49 -36 -49 -9
-        C-49 9 -23 14 0 0Z
-        M0 0C13 -28 49 -36 49 -9
-        C49 9 23 14 0 0Z"
-        fill="${c}"
-        stroke="#302218" stroke-width="2"/>
-
-      <path d="M0 1C-37 0 -42 28 -21 31
-        C-8 32 -3 15 0 1Z
-        M0 1C37 0 42 28 21 31
-        C8 32 3 15 0 1Z"
-        fill="${a}"
-        stroke="#302218" stroke-width="2"/>
-
-      <path d="M0 0L-38 -17
-        M0 0L-24 -25
-        M0 0L38 -17
-        M0 0L24 -25
-        M0 0L-22 24
-        M0 0L22 24"
-        stroke="#33271e" fill="none"/>
-
-      <g fill="#d9c3a0">
-        <circle cx="-36" cy="-12" r="3"/>
-        <circle cx="36" cy="-12" r="3"/>
-        <circle cx="-22" cy="21" r="2"/>
-        <circle cx="22" cy="21" r="2"/>
-      </g>
-
-    </g>
-
-    <ellipse rx="3" ry="18" fill="#34281d"/>
-
-    <path d="M-1 -14Q-6 -25 -12 -28
-      M1 -14Q6 -25 12 -28"
-      stroke="#34281d" fill="none"/>
-
-  `;
+ return `
+ <g class="wings">
+ <path d="M0 0C-13 -28 -49 -36 -49 -9C-49 9 -23 14 0 0Z M0 0C13 -28 49 -36 49 -9C49 9 23 14 0 0Z" fill="${c}" stroke="#2d2118" stroke-width="2"/>
+ <path d="M0 1C-37 0 -42 28 -21 31C-8 32 -3 15 0 1Z M0 1C37 0 42 28 21 31C8 32 3 15 0 1Z" fill="${a}" stroke="#302218" stroke-width="2"/>
+ <path d="M0 0L-38 -17 M0 0L-24 -25 M0 0L38 -17 M0 0L24 -25 M0 0L-22 24 M0 0L22 24" stroke="#33271e" fill="none"/>
+ <g fill="#d9c3a0">
+ <circle cx="-36" cy="-12" r="3"/>
+ <circle cx="36" cy="-12" r="3"/>
+ <circle cx="-22" cy="21" r="2.5"/>
+ <circle cx="22" cy="21" r="2.5"/>
+ </g>
+ </g>
+ <ellipse rx="3" ry="18" fill="#34281d"/>
+ <path d="M-1 -14Q-6 -25 -12 -28 M1 -14Q6 -25 12 -28" stroke="#34281d" fill="none"/>
+ `;
 }
 
+/* INVENTORY ART */
+
 function feather(c){
-
-  return `
-
-    <path d="M20 88Q25 20 80 9
-      Q85 58 20 88" fill="${c}"/>
-
-    <path d="M14 96L77 14
-      M35 72L30 46M48 55L43 30
-      M48 55L75 45"
-      stroke="#b4b2a6" fill="none"/>
-
-  `;
+ return `
+ <path d="M20 88Q25 20 80 9Q85 58 20 88" fill="${c}"/>
+ <path d="M14 96L77 14 M35 72L30 46 M48 55L43 30 M48 55L75 45" stroke="#b4b2a6" fill="none"/>
+ `;
 }
 
 function art(id){
+ return ({
+ spoon:`
+ <ellipse cx="50" cy="25" rx="15" ry="21" fill="#aeb3af"/>
+ <ellipse cx="48" cy="24" rx="9" ry="14" fill="#deded2"/>
+ <rect x="46" y="43" width="8" height="48" rx="4" fill="#b8bcb5"/>`,
 
-  return ({
+ ball:`
+ <circle cx="50" cy="49" r="32" fill="#8c4038"/>
+ <ellipse cx="39" cy="34" rx="17" ry="13" fill="#b66d59"/>`,
 
-    spoon:`
-      <ellipse cx="50" cy="25"
-        rx="15" ry="21" fill="#aeb3af"/>
-      <ellipse cx="48" cy="24"
-        rx="9" ry="14" fill="#deded2"/>
-      <rect x="46" y="43"
-        width="8" height="48"
-        rx="4" fill="#b8bcb5"/>
-    `,
+ crow:feather('#343b3e'),
+ blue:feather('#4779b8'),
 
-    ball:`
-      <circle cx="50" cy="50"
-        r="32" fill="#8c4038"/>
-      <ellipse cx="39" cy="34"
-        rx="17" ry="13" fill="#b66d59"/>
-    `,
+ seed:`
+ <path d="M50 12Q18 45 50 87Q82 45 50 12" fill="#292622"/>
+ <path d="M50 15Q34 47 50 83 M50 15Q65 47 50 83" stroke="#bdb6a3" stroke-width="4" fill="none"/>`,
 
-    crow:feather('#343b3e'),
+ rose:`
+ <path d="M48 43Q58 72 42 96" stroke="#56633e" stroke-width="4" fill="none"/>
+ <path d="M51 72Q18 48 23 76Q38 85 51 72" fill="#596941"/>
+ <circle cx="48" cy="31" r="23" fill="#732b31"/>
+ <path d="M25 29Q35 6 57 15Q82 31 55 48Q24 56 25 29" fill="#a3454b"/>
+ <path d="M35 25Q52 10 64 28Q63 47 44 41Q26 34 35 25" fill="#bd5a5d"/>`,
 
-    blue:feather('#4779b8'),
+ horse:`
+ <rect x="7" y="12" width="86" height="77" fill="#d4c3a0"/>
+ <rect x="13" y="18" width="74" height="59" fill="#a69b80"/>
+ <ellipse cx="46" cy="49" rx="20" ry="11" fill="#4c4032"/>
+ <path d="M57 48L62 30L73 32L76 40L65 43L63 56 M63 32L62 24L67 30 M70 32L73 25L74 34" fill="#4c4032"/>
+ <path d="M33 54L30 72 M41 55L44 72 M57 54L54 72 M62 52L65 71 M27 45Q15 49 20 65" stroke="#4c4032" stroke-width="4" fill="none"/>`,
 
-    seed:`
-      <path d="M50 12Q18 45 50 87
-        Q82 45 50 12" fill="#292622"/>
-      <path d="M50 15Q34 47 50 83
-        M50 15Q65 47 50 83"
-        stroke="#bdb6a3"
-        stroke-width="4" fill="none"/>
-    `,
+ boy:`
+ <path d="M36 65L32 91H45L50 73L55 91H68L64 65" fill="#665e50"/>
+ <path d="M34 44L25 67L33 71L43 53 M66 44L75 67L67 71L57 53" fill="#d9c2a7"/>
+ <path d="M35 44H65L69 70H31Z" fill="#929a9d"/>
+ <ellipse cx="50" cy="28" rx="19" ry="23" fill="#e2c9ad"/>
+ <path d="M31 29Q21 4 48 4Q78 3 69 30L60 17L51 21L42 15L32 24" fill="#c3ab72"/>
+ <circle cx="43" cy="29" r="4" fill="#7796b1"/>
+ <circle cx="57" cy="29" r="4" fill="#7796b1"/>`,
 
-    rose:`
-      <path d="M48 43Q58 72 42 96"
-        stroke="#56633e"
-        stroke-width="4" fill="none"/>
-      <path d="M51 72Q18 48 23 76
-        Q38 85 51 72" fill="#596941"/>
-      <circle cx="48" cy="31"
-        r="23" fill="#732b31"/>
-      <path d="M25 29Q35 6 57 15
-        Q82 31 55 48Q24 56 25 29"
-        fill="#a3454b"/>
-      <path d="M35 25Q52 10 64 28
-        Q63 47 44 41Q26 34 35 25"
-        fill="#bd5a5d"/>
-    `,
+ cups:`
+ <ellipse cx="29" cy="72" rx="25" ry="6" fill="#bdb6a4"/>
+ <ellipse cx="72" cy="78" rx="25" ry="6" fill="#d3c1a2"/>
+ <path d="M9 40H48L42 69H16Z" fill="#d9c7bd"/>
+ <ellipse cx="28" cy="40" rx="19" ry="5" fill="#57402d"/>
+ <circle cx="22" cy="55" r="4" fill="#aa687a"/>
+ <path d="M53 46H91L85 75H60Z" fill="#d1d4c4"/>
+ <ellipse cx="72" cy="46" rx="19" ry="5" fill="#5a402b"/>
+ <path d="M57 56H88M59 65H86" stroke="#748b88" stroke-width="3"/>`,
 
-    horse:`
-      <rect x="7" y="12" width="86" height="77"
-        fill="#d4c3a0"/>
-      <rect x="13" y="18" width="74" height="59"
-        fill="#a69b80"/>
-      <ellipse cx="46" cy="49"
-        rx="20" ry="11" fill="#4c4032"/>
-      <path d="M57 48L62 30L73 32
-        L76 40L65 43L63 56
-        M63 32L62 24L67 30
-        M70 32L73 25L74 34"
-        fill="#4c4032"/>
-      <path d="M33 54L30 72M41 55L44 72
-        M57 54L54 72M62 52L65 71
-        M27 45Q15 49 20 65"
-        stroke="#4c4032"
-        stroke-width="4" fill="none"/>
-    `,
+ scissors:`
+ <ellipse cx="30" cy="76" rx="15" ry="17" fill="none" stroke="#b6b5a6" stroke-width="7"/>
+ <ellipse cx="70" cy="76" rx="15" ry="17" fill="none" stroke="#b6b5a6" stroke-width="7"/>
+ <path d="M34 62L72 10L55 54L46 68Z M66 62L28 10L45 54L54 68Z" fill="#bdbeb2"/>`,
 
-    boy:`
-      <path d="M36 65L32 91H45
-        L50 73L55 91H68L64 65"
-        fill="#665e50"/>
-      <path d="M34 44L25 67L33 71L43 53
-        M66 44L75 67L67 71L57 53"
-        fill="#d9c2a7"/>
-      <path d="M35 44H65L69 70H31Z"
-        fill="#929a9d"/>
-      <ellipse cx="50" cy="28"
-        rx="19" ry="23" fill="#e2c9ad"/>
-      <path d="M31 29Q21 4 48 4
-        Q78 3 69 30L60 17L51 21
-        L42 15L32 24" fill="#c3ab72"/>
-      <circle cx="43" cy="29"
-        r="4" fill="#7796b1"/>
-      <circle cx="57" cy="29"
-        r="4" fill="#7796b1"/>
-    `,
+ button:`
+ <circle cx="50" cy="50" r="32" fill="#8d9694"/>
+ <circle cx="50" cy="50" r="27" fill="#c6cbc4"/>
+ <circle cx="50" cy="50" r="21" fill="#a6ada6"/>
+ <g fill="#393b38">
+ <circle cx="43" cy="43" r="4"/>
+ <circle cx="57" cy="43" r="4"/>
+ <circle cx="43" cy="57" r="4"/>
+ <circle cx="57" cy="57" r="4"/>
+ </g>`,
 
-    cups:`
-      <ellipse cx="29" cy="72"
-        rx="25" ry="6" fill="#bdb6a4"/>
-      <ellipse cx="72" cy="78"
-        rx="25" ry="6" fill="#d3c1a2"/>
-      <path d="M9 40H48L42 69H16Z"
-        fill="#d9c7bd"/>
-      <ellipse cx="28" cy="40"
-        rx="19" ry="5" fill="#57402d"/>
-      <circle cx="22" cy="55"
-        r="4" fill="#aa687a"/>
-      <path d="M53 46H91L85 75H60Z"
-        fill="#d1d4c4"/>
-      <ellipse cx="72" cy="46"
-        rx="19" ry="5" fill="#5a402b"/>
-      <path d="M57 56H88M59 65H86"
-        stroke="#748b88" stroke-width="3"/>
-    `,
+ coin:`
+ <circle cx="50" cy="50" r="34" fill="#70532e"/>
+ <circle cx="50" cy="50" r="30" fill="#b79a5d"/>
+ <circle cx="50" cy="50" r="25" fill="none" stroke="#806337" stroke-width="2"/>
+ <path d="M38 65Q31 52 43 43Q38 24 55 25Q73 28 64 45L72 52L61 57L65 65Z" fill="#8d713e"/>`,
 
-    scissors:`
-      <ellipse cx="30" cy="76"
-        rx="15" ry="17"
-        fill="none" stroke="#b6b5a6"
-        stroke-width="7"/>
-      <ellipse cx="70" cy="76"
-        rx="15" ry="17"
-        fill="none" stroke="#b6b5a6"
-        stroke-width="7"/>
-      <path d="M34 62L72 10L55 54L46 68Z
-        M66 62L28 10L45 54L54 68Z"
-        fill="#bdbeb2"/>
-    `,
+ key:`
+ <circle cx="30" cy="25" r="17" fill="none" stroke="#bd9a59" stroke-width="8"/>
+ <path d="M42 38L81 77L70 88L62 80L68 74L60 66L54 72L34 47Z" fill="#c5a364"/>`,
 
-    button:`
-      <circle cx="50" cy="50" r="32"
-        fill="#9ba29e"/>
-      <circle cx="50" cy="50" r="26"
-        fill="#c6cbc4"/>
-      <circle cx="50" cy="50" r="21"
-        fill="#a6ada6"/>
-      <g fill="#393b38">
-        <circle cx="43" cy="43" r="4"/>
-        <circle cx="57" cy="43" r="4"/>
-        <circle cx="43" cy="57" r="4"/>
-        <circle cx="57" cy="57" r="4"/>
-      </g>
-    `,
+ bead:`
+ <circle cx="50" cy="50" r="30" fill="#294b70"/>
+ <circle cx="45" cy="44" r="24" fill="#557fa6"/>
+ <ellipse cx="36" cy="32" rx="12" ry="8" fill="#b1c9d9"/>
+ <ellipse cx="50" cy="23" rx="8" ry="4" fill="#1c344e"/>`,
 
-    coin:`
-      <circle cx="50" cy="50" r="34"
-        fill="#70532e"/>
-      <circle cx="50" cy="50" r="30"
-        fill="#b79a5d"/>
-      <circle cx="50" cy="50" r="25"
-        fill="none" stroke="#806337"/>
-      <path d="M38 65Q31 52 43 43
-        Q38 24 55 25Q73 28 64 45
-        L72 52L61 57L65 65Z"
-        fill="#8d713e"/>
-    `,
+ lipstick:`
+ <rect x="34" y="48" width="32" height="43" rx="3" fill="#24201d"/>
+ <rect x="34" y="43" width="32" height="12" fill="#c4a267"/>
+ <rect x="40" y="30" width="20" height="20" fill="#a58a50"/>
+ <path d="M42 32V15Q42 5 58 9V32Z" fill="#a72d3c"/>
+ <path d="M42 15Q48 7 58 9" stroke="#d17a76" stroke-width="3"/>`,
 
-    key:`
-      <circle cx="30" cy="25" r="17"
-        fill="none" stroke="#bd9a59"
-        stroke-width="8"/>
-      <path d="M42 38L81 77
-        L70 88L62 80L68 74L60 66
-        L54 72L34 47Z"
-        fill="#c5a364"/>
-    `,
+ dreamcatcher:`
+ <circle cx="50" cy="35" r="25" fill="none" stroke="#c3a477" stroke-width="5"/>
+ <path d="M50 10L74 42L30 52L35 15L70 15L70 52L26 42Z" stroke="#b5a58b" stroke-width="1.3" fill="none"/>
+ <circle cx="50" cy="35" r="4" fill="#69949b"/>
+ <path d="M35 57V78M50 60V85M65 57V78" stroke="#c3a477" stroke-width="2"/>
+ <g fill="#d6c9ac">
+ <path d="M35 70Q22 78 35 94Q46 80 35 70"/>
+ <path d="M50 76Q37 84 50 99Q63 84 50 76"/>
+ <path d="M65 70Q52 78 65 94Q78 80 65 70"/>
+ </g>`,
 
-    bead:`
-      <circle cx="50" cy="50" r="30"
-        fill="#294b70"/>
-      <circle cx="45" cy="44" r="24"
-        fill="#557fa6"/>
-      <ellipse cx="36" cy="32"
-        rx="12" ry="8" fill="#b1c9d9"/>
-      <ellipse cx="50" cy="23"
-        rx="8" ry="4" fill="#1c344e"/>
-    `,
+ pen:`
+ <g transform="rotate(35 50 50)">
+ <rect x="43" y="6" width="14" height="62" rx="6" fill="#17191a"/>
+ <rect x="43" y="22" width="14" height="5" fill="#c7a25e"/>
+ <rect x="43" y="61" width="14" height="7" fill="#c7a25e"/>
+ <path d="M43 68L50 94L57 68Z" fill="#d5b777"/>
+ <path d="M50 75V92" stroke="#5e492d"/>
+ <circle cx="50" cy="76" r="2" fill="#3c2d1c"/>
+ <path d="M55 10Q65 12 60 35" stroke="#c7a25e" stroke-width="3" fill="none"/>
+ <path d="M46 12V58" stroke="#7b7971" stroke-width="2"/>
+ </g>`
 
-    lipstick:`
-      <rect x="34" y="48"
-        width="32" height="43"
-        rx="3" fill="#24201d"/>
-      <rect x="34" y="43"
-        width="32" height="12"
-        fill="#c4a267"/>
-      <rect x="40" y="30"
-        width="20" height="20"
-        fill="#a58a50"/>
-      <path d="M42 32V15
-        Q42 5 58 9V32Z"
-        fill="#a72d3c"/>
-      <path d="M42 15Q48 7 58 9"
-        stroke="#d17a76" stroke-width="3"/>
-    `,
-
-    dreamcatcher:`
-      <circle cx="50" cy="35" r="25"
-        fill="none" stroke="#c3a477"
-        stroke-width="5"/>
-      <path d="M50 10L74 42L30 52L35 15
-        L70 15L70 52L26 42Z"
-        stroke="#b5a58b"
-        stroke-width="1.3" fill="none"/>
-      <circle cx="50" cy="35"
-        r="4" fill="#69949b"/>
-      <path d="M35 57V78M50 60V85M65 57V78"
-        stroke="#c3a477" stroke-width="2"/>
-      <g fill="#d6c9ac">
-        <path d="M35 70Q22 78 35 94Q46 80 35 70"/>
-        <path d="M50 76Q37 84 50 99Q63 84 50 76"/>
-        <path d="M65 70Q52 78 65 94Q78 80 65 70"/>
-      </g>
-    `,
-
-    pen:`
-      <g transform="rotate(35 50 50)">
-        <rect x="43" y="6"
-          width="14" height="62"
-          rx="6" fill="#17191a"/>
-        <rect x="43" y="22"
-          width="14" height="5"
-          fill="#c7a25e"/>
-        <rect x="43" y="61"
-          width="14" height="7"
-          fill="#c7a25e"/>
-        <path d="M43 68L50 94L57 68Z"
-          fill="#d5b777"/>
-        <path d="M50 75V92"
-          stroke="#5e492d"/>
-        <path d="M55 10Q65 12 60 35"
-          stroke="#c7a25e"
-          stroke-width="3" fill="none"/>
-        <path d="M46 12V58"
-          stroke="#7b7971" stroke-width="2"/>
-      </g>
-    `
-
-  })[id]||'';
+ })[id]||'';
 }
 
 function drawInventory(){
-
-  $('inventory').innerHTML='';
-
-  inventory.forEach(id=>{
-
-    const b=document.createElement('button');
-
-    b.type='button';
-
-    b.className='item'+
-      (selected===id?' selected':'');
-
-    b.title=names[id];
-    b.setAttribute('aria-label',names[id]);
-
-    b.innerHTML=`
-      <svg viewBox="0 0 100 100">
-        ${art(id)}
-      </svg>
-    `;
-
-    b.onclick=()=>{
-
-      if(busy)return;
-
-      selected=id;
-
-      if(scene==='dumbwaiter'){
-
-        if(!swaps[id]){
-
-          selected=null;
-          $('liftItem').innerHTML='';
-          help('Choose one of the original objects.');
-
-        }else{
-
-          $('liftItem').innerHTML=`
-            <svg x="235" y="135"
-              width="130" height="130"
-              viewBox="0 0 100 100">
-              ${art(id)}
-            </svg>
-          `;
-
-          help('Tap the brass handle to send it away.');
-        }
-
-      }else{
-
-        help(names[id]);
-
-      }
-
-      drawInventory();
-    };
-
-    $('inventory').appendChild(b);
-  });
+ $('inventory').innerHTML='';
+ inventory.forEach(id=>{
+  const b=document.createElement('button');
+  b.type='button';
+  b.className='item'+(selected===id?' selected':'');
+  b.title=names[id];
+  b.setAttribute('aria-label',names[id]);
+  b.innerHTML=`<svg viewBox="0 0 100 100">${art(id)}</svg>`;
+  b.onclick=()=>{
+   if(busy)return;
+   selected=id;
+   drawInventory();
+   if(currentScene==='dumbwaiter'){
+    if(!swaps[id]){
+     selected=null;
+     $('liftItem').innerHTML='';
+     drawInventory();
+     help('Choose one of the original objects to exchange.');
+     return;
+    }
+    $('liftItem').innerHTML=`
+    <svg x="235" y="135" width="130" height="130" viewBox="0 0 100 100">${art(id)}</svg>`;
+    help('Tap the brass handle to send your object away.');
+   }else{
+    help(names[id]);
+   }
+  };
+  $('inventory').appendChild(b);
+ });
 }
+
+/* ENTRANCE AND PASSWORD */
 
 function entrance(){
+ clearTimeout(phoneTimer);
+ clearInterval(ringTimer);
+ knocks=0;
+ busy=false;
+ welcome=false;
+ unlocked=false;
+ ringing=false;
+ $('inventory').hidden=true;
 
-  clearTimeout(phoneTimer);
-  clearInterval(ringTimer);
+ show('entrance',
+ backdrop()+door(210,45,180,285,'entranceDoor')+curtains(),
+ 'Knock three times.',
+ 'Tap the pink door.');
 
-  knocks=0;
-  busy=false;
-  welcome=false;
-  unlocked=false;
-  ringing=false;
-
-  $('inventory').hidden=true;
-
-  show(
-    'entrance',
-    backdrop()+
-    door(210,45,180,285,'entranceDoor')+
-    curtains(),
-    'Knock three times.',
-    'Tap the pink door.'
-  );
-
-  hot('entranceDoor',()=>{
-
-    if(knocks>=3)return;
-
-    knocks++;
-
-    sound(75,.16,.14);
-    noise(.08,.04);
-
-    if(knocks===3){
-
-      say('Password?');
-      help('');
-
-      $('passwordForm').hidden=false;
-
-      const input=$('password');
-
-      input.disabled=false;
-      input.readOnly=false;
-      input.value='';
-      input.focus();
-
-    }
-  });
+ hot('entranceDoor',()=>{
+  if(knocks>=3)return;
+  knocks++;
+  sound(75,.16,.14);
+  noise(.08,.04);
+  if(knocks===3){
+   say('Password?');
+   help('Enter the secret password.');
+   $('passwordForm').hidden=false;
+   $('password').disabled=false;
+   $('password').readOnly=false;
+   $('password').focus();
+  }
+ });
 }
 
-$('passwordForm').addEventListener(
-  'submit',async e=>{
+$('passwordForm').addEventListener('submit',async e=>{
+ e.preventDefault();
+ if(busy)return;
 
-    e.preventDefault();
+ if($('password').value.trim().toLowerCase()!=='thimble'){
+  say('Nobody answers.');
+  $('password').value='';
+  $('password').focus();
+  return;
+ }
 
-    if(busy)return;
+ busy=true;
+ $('password').value='';
+ $('passwordForm').hidden=true;
 
-    const password=$('password')
-      .value.trim().toLowerCase();
+ $('music').volume=.25;
+ $('music').play().catch(()=>{});
 
-    if(password!=='thimble'){
+ inventory=new Set(originals);
+ selected=null;
+ unlocked=false;
+ absent=Math.random()<.25;
 
-      say('Nobody answers.');
-      $('password').select();
-      return;
-    }
+ if(absent){
+  busy=false;
+  room();
+  say('Gill is not home.');
+  schedulePhone();
+  return;
+ }
 
-    $('passwordForm').hidden=true;
+ welcome=true;
 
-    $('music').volume=.25;
-    $('music').play().catch(()=>{});
+ show('welcome',
+ backdrop()+`<g transform="translate(235 105)">${doll()}</g>`+curtains(),
+ "Hi. I'm Gill the clown.");
 
-    inventory=new Set(originals);
-    selected=null;
-    unlocked=false;
-    absent=Math.random()<.25;
+ await wait(2600);
+ say('I live here now.');
+ await wait(2200);
+ busy=false;
+ refreshments();
+});
 
-    if(absent){
-
-      room();
-      say('Gill is not home.');
-      schedulePhone();
-      return;
-    }
-
-    welcome=true;
-    busy=true;
-
-    show(
-      'welcome',
-      backdrop()+
-      `<g transform="translate(235 105)">
-        ${doll()}
-      </g>`+
-      curtains(),
-      "Hi. I'm Gill the clown."
-    );
-
-    await wait(2600);
-
-    say('I live here now.');
-
-    await wait(2200);
-
-    busy=false;
-
-    refreshments();
-  }
-);
+/* FURNITURE */
 
 function cup(c='#d2c0a0',coffee='#3e2519'){
-
-  return `
-
-    <ellipse cx="50" cy="88"
-      rx="48" ry="10" fill="${c}"/>
-
-    <path d="M12 25H88L78 80H22Z"
-      fill="${c}" stroke="#8b7860"/>
-
-    <ellipse cx="50" cy="25"
-      rx="38" ry="10" fill="${coffee}"/>
-
-    <path d="M88 32Q116 27 105 56L83 65"
-      stroke="${c}" stroke-width="9"
-      fill="none"/>
-
-  `;
+ return `
+ <ellipse cx="50" cy="88" rx="48" ry="10" fill="${c}"/>
+ <path d="M12 25H88L78 80H22Z" fill="${c}" stroke="#8b7860"/>
+ <ellipse cx="50" cy="25" rx="38" ry="10" fill="${coffee}"/>
+ <path d="M88 32Q116 27 105 56L83 65" stroke="${c}" stroke-width="9" fill="none"/>
+ `;
 }
 
 function telephoneArt(){
-
-  return `
-
-    <path d="M20 45Q25 12 75 12
-      Q125 12 130 45L118 70H32Z"
-      fill="url(#black)"/>
-
-    <circle cx="75" cy="44"
-      r="20" fill="#8d8270"/>
-
-    <circle cx="75" cy="44"
-      r="12" fill="#27211c"/>
-
-    ${Array.from({length:10},(_,i)=>`
-      <circle
-        cx="${75+16*Math.cos(i*.628)}"
-        cy="${44+16*Math.sin(i*.628)}"
-        r="3" fill="#25201b"/>
-    `).join('')}
-
-    <path d="M20 17Q75 -10 130 17
-      L125 33L105 34L100 21H50
-      L45 34H25Z"
-      fill="url(#black)"/>
-
-  `;
+ return `
+ <path d="M20 45Q25 12 75 12Q125 12 130 45L118 70H32Z" fill="url(#black)"/>
+ <circle cx="75" cy="44" r="20" fill="#8d8270"/>
+ <circle cx="75" cy="44" r="12" fill="#27211c"/>
+ ${Array.from({length:10},(_,i)=>`
+ <circle cx="${75+16*Math.cos(i*.628)}" cy="${44+16*Math.sin(i*.628)}" r="3" fill="#25201b"/>`).join('')}
+ <path d="M20 17Q75 -10 130 17L125 33L105 34L100 21H50L45 34H25Z" fill="url(#black)"/>
+ `;
 }
 
 function bookArt(){
-
-  return `
-
-    <rect x="5" y="7"
-      width="110" height="75"
-      rx="3" fill="#c6b38b"/>
-
-    <rect width="120" height="75"
-      rx="4" fill="#692c37"
-      stroke="#36161d" stroke-width="3"/>
-
-    <rect x="10" y="8"
-      width="100" height="59"
-      fill="none" stroke="#bc9657"/>
-
-    <path d="M0 0H17L0 17Z
-      M120 0H103L120 17Z
-      M0 75V58L17 75Z
-      M120 75V58L103 75Z"
-      fill="#b89659"/>
-
-    <text x="60" y="34"
-      text-anchor="middle"
-      font-size="12" fill="#d2b478">
-      GUEST
-    </text>
-
-    <text x="60" y="48"
-      text-anchor="middle"
-      font-size="12" fill="#d2b478">
-      BOOK
-    </text>
-
-  `;
+ return `
+ <rect x="5" y="7" width="110" height="75" rx="3" fill="#c6b38b"/>
+ <rect width="120" height="75" rx="4" fill="#692c37" stroke="#36161d" stroke-width="3"/>
+ <rect x="10" y="8" width="100" height="59" rx="2" fill="none" stroke="#bc9657"/>
+ <path d="M0 0H17L0 17Z M120 0H103L120 17Z M0 75V58L17 75Z M120 75V58L103 75Z" fill="#b89659"/>
+ <text x="60" y="34" text-anchor="middle" font-size="12" fill="#d2b478">GUEST</text>
+ <text x="60" y="48" text-anchor="middle" font-size="12" fill="#d2b478">BOOK</text>
+ `;
 }
 
 function crystalArt(){
-
-  return `
-
-    <ellipse cx="50" cy="85"
-      rx="35" ry="9" fill="url(#gold)"/>
-
-    <path d="M35 65H65L78 85H22Z"
-      fill="url(#gold)"/>
-
-    <circle cx="50" cy="38" r="35"
-      fill="url(#crystal)"
-      stroke="#a39ba3"/>
-
-    <circle class="mist"
-      cx="50" cy="38" r="28"
-      fill="url(#fog)"/>
-
-    <ellipse cx="38" cy="22"
-      rx="11" ry="6"
-      fill="#eee6d7" opacity=".4"/>
-
-  `;
+ return `
+ <ellipse cx="50" cy="85" rx="35" ry="9" fill="url(#gold)"/>
+ <path d="M35 65H65L78 85H22Z" fill="url(#gold)"/>
+ <circle cx="50" cy="38" r="35" fill="url(#crystal)" stroke="#a39ba3"/>
+ <circle class="glow" cx="50" cy="38" r="28" fill="url(#fog)"/>
+ <ellipse cx="38" cy="22" rx="11" ry="6" fill="#eee6d7" opacity=".4"/>
+ `;
 }
+
+/* PARLOUR */
 
 function room(){
-
-  welcome=false;
-  $('inventory').hidden=false;
-
-  drawInventory();
-
-  show('room',backdrop()+`
-
-    <rect id="ceiling"
-      x="95" y="0" width="410" height="25"
-      fill="#44312a"/>
-
-    <ellipse cx="300" cy="350"
-      rx="175" ry="37"
-      fill="#693e3d"
-      stroke="#aa8657" stroke-width="4"/>
-
-    <g id="wardrobe" filter="url(#shadow)">
-
-      <rect x="40" y="60"
-        width="115" height="245"
-        fill="url(#wood)"
-        stroke="#302016" stroke-width="5"/>
-
-      <rect x="48" y="72"
-        width="47" height="219"
-        fill="none" stroke="#9c7045"
-        stroke-width="3"/>
-
-      <rect x="100" y="72"
-        width="47" height="219"
-        fill="none" stroke="#9c7045"
-        stroke-width="3"/>
-
-      <circle cx="88" cy="180"
-        r="4" fill="#c2a065"/>
-
-      <circle cx="108" cy="180"
-        r="4" fill="#c2a065"/>
-
-    </g>
-
-    <g id="butterflies">
-
-      <rect x="256" y="35"
-        width="88" height="67"
-        fill="url(#gold)"/>
-
-      <rect x="263" y="42"
-        width="74" height="53"
-        fill="#b9a17b"/>
-
-      <g transform="translate(300 55) scale(.17)">
-        ${butterfly('#577e9c','#314e79')}
-      </g>
-
-      <g transform="translate(281 80) scale(.17)">
-        ${butterfly('#bd8744','#8d502b')}
-      </g>
-
-      <g transform="translate(319 80) scale(.17)">
-        ${butterfly('#ab8396','#79566d')}
-      </g>
-
-    </g>
-
-    <g id="crystalDisplay">
-
-      <rect x="365" y="78"
-        width="68" height="8"
-        fill="url(#wood)"/>
-
-      <path d="M375 86V95M423 86V95"
-        stroke="#513421" stroke-width="5"/>
-
-      <g transform="translate(369 18) scale(.6)">
-        ${crystalArt()}
-      </g>
-
-    </g>
-
-    <g filter="url(#shadow)">
-
-      <rect x="236" y="135"
-        width="128" height="170"
-        rx="35" fill="url(#velvet)"
-        stroke="#96703c" stroke-width="4"/>
-
-      <rect x="222" y="250"
-        width="156" height="48"
-        rx="15" fill="#6b3038"/>
-
-      <path d="M235 295V325M365 295V325"
-        stroke="#362419" stroke-width="10"/>
-
-    </g>
-
-    ${absent?'':`
-
-      <g id="gill"
-        transform="translate(235 128)"
-        filter="url(#shadow)">
-        ${doll()}
-      </g>
-
-    `}
-
-    <g id="telephone">
-
-      <rect x="165" y="270"
-        width="65" height="13"
-        fill="url(#wood)"/>
-
-      <path d="M174 280V330M220 280V330"
-        stroke="#513421" stroke-width="8"/>
-
-      <g transform="translate(167 240) scale(.4)">
-        <g id="phoneBody"
-          class="${ringing?'ringing':''}">
-          ${telephoneArt()}
-        </g>
-      </g>
-
-    </g>
-
-    <g pointer-events="none">
-
-      <ellipse cx="395" cy="135"
-        rx="165" ry="195"
-        fill="url(#light)"/>
-
-      <path d="M395 143V307"
-        stroke="#b38b50" stroke-width="5"/>
-
-      <path d="M360 100H430L445 160H345Z"
-        fill="#c4a16a" stroke="#8d6a3e"/>
-
-      <path d="M350 160V169M365 160V169
-        M380 160V169M395 160V169
-        M410 160V169M425 160V169
-        M440 160V169"
-        stroke="#b8945c" stroke-width="3"/>
-
-    </g>
-
-    <g id="refreshments">
-
-      <ellipse cx="414" cy="302"
-        rx="47" ry="12" fill="url(#wood)"/>
-
-      <path d="M414 310V350"
-        stroke="#563822" stroke-width="8"/>
-
-      <g transform="translate(387 260) scale(.45)">
-        ${cup()}
-      </g>
-
-    </g>
-
-    <g id="dumbwaiter">
-
-      <rect x="465" y="55"
-        width="90" height="132"
-        fill="url(#wood)"
-        stroke="#322016" stroke-width="5"/>
-
-      ${Array.from({length:12},(_,i)=>`
-        <path d="M470 ${65+i*9}H550"
-          stroke="#39251a" stroke-width="2"/>
-      `).join('')}
-
-      <rect x="490" y="165"
-        width="40" height="6"
-        rx="3" fill="url(#gold)"/>
-
-    </g>
-
-    <g id="musicBox">
-
-      <rect x="470" y="220"
-        width="82" height="50"
-        fill="url(#wood)"
-        stroke="#b58d4e" stroke-width="3"/>
-
-      <ellipse cx="511" cy="225"
-        rx="30" ry="8" fill="#b7a078"/>
-
-      <circle cx="511" cy="249"
-        r="7" fill="url(#gold)"/>
-
-    </g>
-
-    ${door(470,305,40,70,'smallDoor')}
-    ${door(525,285,35,92,'exit')}
-
-    <g id="guestbook">
-
-      <rect x="150" y="368"
-        width="85" height="12"
-        fill="url(#wood)"/>
-
-      <g transform="translate(156 322) scale(.6)">
-        ${bookArt()}
-      </g>
-
-    </g>
-
-    ${unlocked&&!absent?`
-
-      <g id="cabinet">
-
-        <rect x="170" y="45"
-          width="70" height="120"
-          fill="url(#wood)"
-          stroke="#a7814d" stroke-width="3"/>
-
-        <rect x="179" y="55"
-          width="52" height="90"
-          fill="#322821"/>
-
-        <path d="M179 85H231M179 115H231"
-          stroke="#9b7950"/>
-
-        <circle cx="205" cy="153"
-          r="4" fill="#c8a15d"/>
-
-      </g>
-
-    `:''}
-
-  `+curtains(),
-
-  '',
-  'Tap an object to examine it. Your inventory is below.'
-  );
-
-  hot('wardrobe',wardrobe);
-  hot('butterflies',butterflyFrame);
-  hot('telephone',telephone);
-  hot('dumbwaiter',dumbwaiter);
-  hot('smallDoor',smallDoor);
-  hot('guestbook',guestbook);
-  hot('crystalDisplay',crystalBall);
-  hot('cabinet',cabinet);
-  hot('exit',leave);
-
-  if(!absent){
-
-    hot('refreshments',refreshments);
-    hot('gill',fortune);
-
-    hot('ceiling',()=>{
-      say('What are you looking at?');
-    });
-  }
-
-  hot('musicBox',()=>{
-
-    if($('music').paused){
-      $('music').play().catch(()=>{});
-    }else{
-      $('music').pause();
-    }
-
-  });
+ welcome=false;
+ $('inventory').hidden=false;
+ drawInventory();
+
+ show('room',backdrop()+`
+
+ <rect id="ceiling" x="95" y="0" width="410" height="25" fill="#44312a"/>
+
+ <ellipse cx="300" cy="350" rx="175" ry="37" fill="#693e3d" stroke="#aa8657" stroke-width="4"/>
+
+ <g id="wardrobe" filter="url(#shadow)">
+ <rect x="40" y="60" width="115" height="245" fill="url(#wood)" stroke="#302016" stroke-width="5"/>
+ <rect x="48" y="72" width="47" height="219" fill="none" stroke="#9c7045" stroke-width="3"/>
+ <rect x="100" y="72" width="47" height="219" fill="none" stroke="#9c7045" stroke-width="3"/>
+ <circle cx="88" cy="180" r="4" fill="#c2a065"/>
+ <circle cx="108" cy="180" r="4" fill="#c2a065"/>
+ </g>
+
+ <g id="butterflies" filter="url(#shadow)">
+ <rect x="256" y="35" width="88" height="67" fill="url(#gold)" stroke="#382417" stroke-width="3"/>
+ <rect x="263" y="42" width="74" height="53" fill="#b9a17b"/>
+ <g transform="translate(300 55) scale(.17)">${butterfly('#577e9c','#314e79')}</g>
+ <g transform="translate(281 80) scale(.17)">${butterfly('#bd8744','#8d502b')}</g>
+ <g transform="translate(319 80) scale(.17)">${butterfly('#ab8396','#79566d')}</g>
+ </g>
+
+ <g id="crystalDisplay">
+ <rect x="365" y="78" width="68" height="8" fill="url(#wood)"/>
+ <path d="M375 86V95M423 86V95" stroke="#513421" stroke-width="5"/>
+ <g transform="translate(369 18) scale(.6)">${crystalArt()}</g>
+ </g>
+
+ <g filter="url(#shadow)">
+ <rect x="236" y="135" width="128" height="170" rx="35" fill="url(#velvet)" stroke="#96703c" stroke-width="4"/>
+ <rect x="222" y="250" width="156" height="48" rx="15" fill="#6b3038"/>
+ <path d="M235 295V325M365 295V325" stroke="#362419" stroke-width="10"/>
+ </g>
+
+ ${absent?'':`
+ <g id="gill" transform="translate(235 128)" filter="url(#shadow)">
+ ${doll()}
+ </g>`}
+
+ <g id="telephone" filter="url(#shadow)">
+ <rect x="165" y="270" width="65" height="13" fill="url(#wood)"/>
+ <path d="M174 280V340M220 280V340" stroke="#513421" stroke-width="8"/>
+ <g transform="translate(167 240) scale(.4)">
+ <g id="phoneBody" class="${ringing?'ringing':''}">${telephoneArt()}</g>
+ </g>
+ </g>
+
+ <g pointer-events="none">
+ <ellipse cx="395" cy="135" rx="165" ry="195" fill="url(#light)"/>
+ <path d="M395 143V307" stroke="#b38b50" stroke-width="5"/>
+ <path d="M360 100H430L445 160H345Z" fill="#c4a16a" stroke="#8d6a3e"/>
+ <path d="M350 160V169 M365 160V169 M380 160V169 M395 160V169 M410 160V169 M425 160V169 M440 160V169" stroke="#b8945c" stroke-width="3"/>
+ </g>
+
+ <g id="refreshments" filter="url(#shadow)">
+ <ellipse cx="414" cy="302" rx="47" ry="12" fill="url(#wood)"/>
+ <path d="M414 310V350" stroke="#563822" stroke-width="8"/>
+ <g transform="translate(387 260) scale(.45)">${cup()}</g>
+ </g>
+
+ <g id="dumbwaiter" filter="url(#shadow)">
+ <rect x="465" y="55" width="90" height="132" fill="url(#wood)" stroke="#322016" stroke-width="5"/>
+ ${Array.from({length:12},(_,i)=>`<path d="M470 ${65+i*9}H550" stroke="#39251a" stroke-width="2"/>`).join('')}
+ <rect x="490" y="165" width="40" height="6" rx="3" fill="url(#gold)"/>
+ </g>
+
+ <g id="musicBox" filter="url(#shadow)">
+ <rect x="470" y="220" width="82" height="50" fill="url(#wood)" stroke="#b58d4e" stroke-width="3"/>
+ <ellipse cx="511" cy="225" rx="30" ry="8" fill="#b7a078"/>
+ <circle cx="511" cy="249" r="7" fill="url(#gold)"/>
+ </g>
+
+ ${door(470,305,40,70,'smallDoor')}
+ ${door(520,285,35,92,'exit')}
+
+ <g id="guestbook" filter="url(#shadow)">
+ <rect x="150" y="368" width="85" height="12" fill="url(#wood)"/>
+ <g transform="translate(156 322) scale(.6)">${bookArt()}</g>
+ </g>
+
+ ${unlocked&&!absent?`
+ <g id="cabinet" filter="url(#shadow)">
+ <rect x="170" y="45" width="70" height="120" fill="url(#wood)" stroke="#a7814d" stroke-width="3"/>
+ <rect x="179" y="55" width="52" height="90" fill="#322821"/>
+ <path d="M179 85H231M179 115H231" stroke="#9b7950"/>
+ <circle cx="205" cy="153" r="4" fill="#c8a15d"/>
+ </g>`:''}
+
+ `+curtains(),'','Tap an object to examine it. Your inventory is below.');
+
+ hot('wardrobe',wardrobe);
+ hot('butterflies',butterflyFrame);
+ hot('telephone',telephone);
+ hot('dumbwaiter',dumbwaiter);
+ hot('smallDoor',smallDoor);
+ hot('guestbook',guestbook);
+ hot('crystalDisplay',crystalBall);
+ hot('cabinet',cabinet);
+ hot('exit',leave);
+
+ if(!absent){
+  hot('refreshments',refreshments);
+  hot('gill',fortune);
+  hot('ceiling',()=>say('What are you looking at?'));
+ }
+
+ hot('musicBox',()=>{
+  if($('music').paused)$('music').play().catch(()=>{});
+  else $('music').pause();
+ });
 }
+
+/* FORTUNES */
 
 function fortune(){
-
-  let n;
-
-  do{
-    n=Math.floor(Math.random()*fortunes.length);
-  }while(n===lastFortune);
-
-  lastFortune=n;
-  say(fortunes[n]);
+ let n;
+ do{
+  n=Math.floor(Math.random()*fortunes.length);
+ }while(n===previousFortune);
+ previousFortune=n;
+ say(fortunes[n]);
 }
 
-
-/* ANIMATED CRYSTAL BALL */
+/* ANIMATED FORTUNE TELLER BALL */
 
 function crystalBall(){
+ show('crystalBall',`
 
-  show('crystalBall',`
+ <defs>
+ <clipPath id="sphereClip">
+ <circle cx="300" cy="175" r="118"/>
+ </clipPath>
+ </defs>
 
-    <rect width="600" height="400"
-      fill="#211713"/>
+ <rect width="600" height="400" fill="#211713"/>
+ <rect y="285" width="600" height="115" fill="url(#wood)"/>
 
-    <rect y="285" width="600" height="115"
-      fill="url(#wood)"/>
+ <path d="M130 300Q300 265 470 300L510 400H90Z" fill="url(#velvet)"/>
 
-    <path d="M130 300Q300 265 470 300
-      L510 400H90Z"
-      fill="url(#velvet)"/>
+ <ellipse cx="300" cy="325" rx="105" ry="25" fill="url(#gold)"/>
+ <path d="M220 270Q230 310 205 320H395Q370 310 380 270Z" fill="url(#gold)"/>
 
-    <ellipse cx="300" cy="325"
-      rx="105" ry="25" fill="url(#gold)"/>
+ <g id="fortuneSphere">
 
-    <path d="M220 270
-      Q230 310 205 320H395
-      Q370 310 380 270Z"
-      fill="url(#gold)"/>
+ <circle cx="300" cy="175" r="120" fill="url(#crystal)" stroke="#a49ca6" stroke-width="2"/>
 
-    <defs>
-      <clipPath id="ballClip">
-        <circle cx="300" cy="175" r="118"/>
-      </clipPath>
-    </defs>
+ <g clip-path="url(#sphereClip)">
 
-    <g id="fortuneSphere">
+ <g class="mist">
+ <ellipse cx="255" cy="140" rx="100" ry="55" fill="url(#fog)"/>
+ <ellipse cx="340" cy="200" rx="95" ry="70" fill="url(#fog)"/>
+ <ellipse cx="280" cy="235" rx="70" ry="65" fill="url(#fog)"/>
+ </g>
 
-      <circle cx="300" cy="175" r="120"
-        fill="url(#crystal)"
-        stroke="#9a9295" stroke-width="2"/>
+ <circle class="glow" cx="300" cy="175" r="95" fill="url(#fog)"/>
 
-      <g clip-path="url(#ballClip)">
+ ${Array.from({length:25},(_,i)=>`
+ <circle cx="${200+(i*37)%200}" cy="${75+(i*53)%200}" r="${1+i%2}" fill="#eee2cb" class="glow" style="animation-delay:${i*.19}s"/>
+ `).join('')}
 
-        <ellipse class="mist"
-          cx="275" cy="160"
-          rx="105" ry="75"
-          fill="url(#fog)"/>
+ </g>
 
-        <ellipse class="mist"
-          cx="325" cy="210"
-          rx="90" ry="65"
-          fill="url(#fog)"
-          style="animation-delay:-2s"/>
+ <ellipse cx="258" cy="110" rx="32" ry="14" transform="rotate(-35 258 110)" fill="#eee8db" opacity=".25"/>
 
-        ${Array.from({length:18},(_,i)=>`
-          <circle class="mist"
-            cx="${220+(i*37)%160}"
-            cy="${100+(i*23)%150}"
-            r="${1+i%3}"
-            fill="#e4d8f0"
-            style="animation-delay:${i*.3}s"/>
-        `).join('')}
+ <text id="fortuneInitial" x="300" y="207" text-anchor="middle" font-family="Georgia" font-size="90" fill="#f5ead7" opacity="0"></text>
 
-      </g>
+ </g>
 
-      <ellipse cx="258" cy="110"
-        rx="32" ry="14"
-        transform="rotate(-35 258 110)"
-        fill="#eee8db" opacity=".25"/>
+ `,'','Touch the crystal ball.');
 
-      <text id="fortuneInitial"
-        x="300" y="207"
-        text-anchor="middle"
-        font-family="Georgia"
-        font-size="90"
-        fill="#f1e4ce"
-        opacity="0"></text>
-
-    </g>
-
-  `,'','Touch the crystal ball.');
-
-  hot('fortuneSphere',revealInitial);
+ hot('fortuneSphere',revealInitial);
 }
 
 async function revealInitial(){
+ busy=true;
 
-  busy=true;
+ const initials=['K','M','G','J','B'];
+ let initial;
 
-  const initials=['K','M','G','J','B'];
+ do{
+  initial=initials[Math.floor(Math.random()*initials.length)];
+ }while(initial===previousInitial);
 
-  let initial;
+ previousInitial=initial;
 
-  do{
-    initial=initials[
-      Math.floor(Math.random()*initials.length)
-    ];
-  }while(initial===lastInitial);
+ const letter=$('fortuneInitial');
+ letter.classList.remove('reveal');
+ letter.textContent='';
 
-  lastInitial=initial;
+ say('');
+ help('');
 
-  const letter=$('fortuneInitial');
+ sound(220,1.5,.025);
+ await wait(1500);
 
-  letter.classList.remove('reveal');
-  letter.textContent='';
+ letter.textContent=initial;
+ letter.classList.add('reveal');
 
-  say('');
-  help('');
+ await wait(3000);
 
-  sound(220,1.5,.025);
+ say('Someone with this initial will mean something to you.');
+ help('Touch the crystal ball again or return to the parlour.');
 
-  await wait(1500);
-
-  letter.textContent=initial;
-  letter.classList.add('reveal');
-
-  sound(440,2,.018);
-
-  await wait(3000);
-
-  say(
-    'Someone with this initial will mean something to you.'
-  );
-
-  help('Tap the arrow to return.');
-
-  busy=false;
+ busy=false;
 }
-
 
 /* GUESTBOOK */
 
 function guestbook(){
+ show('guestbook',`
 
-  show('guestbook',`
+ <rect width="600" height="400" fill="url(#wood)"/>
 
-    <rect width="600" height="400"
-      fill="url(#wood)"/>
+ <rect x="45" y="45" width="510" height="315" rx="12" fill="#692c37" stroke="#35191d" stroke-width="6" filter="url(#shadow)"/>
 
-    <rect x="45" y="45"
-      width="510" height="315"
-      rx="12" fill="#692c37"
-      stroke="#35191d" stroke-width="6"
-      filter="url(#shadow)"/>
+ <path d="M65 65Q180 45 300 80V340Q180 310 65 335Z" fill="#cbb892"/>
+ <path d="M300 80Q420 45 535 65V335Q420 310 300 340Z" fill="#d8c6a1"/>
 
-    <path d="M65 65Q180 45 300 80
-      V340Q180 310 65 335Z"
-      fill="#cbb892"/>
+ <path d="M300 80V340" stroke="#89704e" stroke-width="4"/>
 
-    <path d="M300 80Q420 45 535 65
-      V335Q420 310 300 340Z"
-      fill="#d8c6a1"/>
+ <text x="180" y="120" text-anchor="middle" font-style="italic" font-size="25" fill="#604a35">Visitors</text>
 
-    <path d="M300 80V340"
-      stroke="#89704e" stroke-width="4"/>
+ ${Array.from({length:8},(_,i)=>`
+ <path d="M90 ${150+i*22}H275" stroke="#a99572" stroke-width=".7"/>
+ <path d="M325 ${120+i*25}H510" stroke="#ae9b78" stroke-width=".7"/>
+ `).join('')}
 
-    <text x="180" y="120"
-      text-anchor="middle"
-      font-style="italic"
-      font-size="25" fill="#604a35">
-      Visitors
-    </text>
+ <text x="420" y="155" text-anchor="middle" font-style="italic" font-size="17" fill="#725c42">Welcome.</text>
 
-    ${Array.from({length:8},(_,i)=>`
-      <path d="M90 ${150+i*22}H275
-        M325 ${150+i*22}H510"
-        stroke="#a99572" stroke-width=".7"/>
-    `).join('')}
+ <g transform="translate(420 230) scale(.9)">${art('pen')}</g>
 
-    <text x="420" y="120"
-      text-anchor="middle"
-      font-style="italic"
-      font-size="20" fill="#725c42">
-      Welcome.
-    </text>
+ `,'Who has come to visit?','Write your name in the guestbook.');
 
-    <g transform="translate(400 230) scale(.9)">
-      ${art('pen')}
-    </g>
+ $('guestForm').hidden=false;
 
-  `,
-
-  'Who has come to visit?',
-  'Write your name in the guestbook.'
-  );
-
-  $('guestForm').hidden=false;
-
-  try{
-    $('guestName').value=
-      localStorage.getItem('residenceGuest')||'';
-  }catch(e){
-    $('guestName').value='';
-  }
+ try{
+  $('guestName').value=localStorage.getItem('residenceGuest')||'';
+ }catch(e){
+  $('guestName').value='';
+ }
 }
 
-$('guestForm').addEventListener(
-  'submit',e=>{
+$('guestForm').addEventListener('submit',e=>{
+ e.preventDefault();
+ if(busy)return;
 
-    e.preventDefault();
+ const name=$('guestName').value.trim();
+ if(!name)return;
 
-    if(busy)return;
+ const firstName=name.toLowerCase().split(/\s+/)[0];
 
-    const name=$('guestName').value.trim();
+ try{
+  localStorage.setItem('residenceGuest',name);
+ }catch(e){}
 
-    if(!name)return;
+ $('guestForm').hidden=true;
 
-    const first=name.toLowerCase().split(/\s+/)[0];
+ if(firstName==='madeline'||firstName==='maddy'){
+  giftDrawer(['button','coin','key','bead'],'Here are some trinkets from a crow.');
+ }else if(firstName==='alicia'){
+  giftDrawer(['lipstick','dreamcatcher'],'These are for you.');
+ }else if(firstName.startsWith('d')){
+  giftDrawer(['pen'],'Something for you to write with.');
+ }else{
+  say('How lovely of you to visit, '+name+'.');
+  help('');
+ }
+});
 
-    try{
-      localStorage.setItem('residenceGuest',name);
-    }catch(e){}
-
-    $('guestForm').hidden=true;
-
-    if(first==='madeline'||first==='maddy'){
-
-      giftDrawer(
-        ['button','coin','key','bead'],
-        'Here are some trinkets from a crow.'
-      );
-
-    }else if(first==='alicia'){
-
-      giftDrawer(
-        ['lipstick','dreamcatcher'],
-        'These are for you.'
-      );
-
-    }else if(first.startsWith('d')){
-
-      giftDrawer(
-        ['pen'],
-        'Something for you to write with.'
-      );
-
-    }else{
-
-      say('How lovely of you to visit, '+name+'.');
-      help('Tap the arrow to return.');
-
-    }
-  }
-);
+/* SECRET GIFT DRAWER */
 
 async function giftDrawer(gifts,message){
+ const remaining=gifts.filter(id=>!inventory.has(id));
 
-  const remaining=gifts.filter(
-    id=>!inventory.has(id)
-  );
+ if(!remaining.length){
+  say('Your gifts are already with you.');
+  help('Tap the arrow to return.');
+  return;
+ }
 
-  if(!remaining.length){
+ busy=true;
 
-    say('Your gifts are already with you.');
-    help('Tap the arrow to return.');
-    return;
-  }
+ const spacing=420/remaining.length;
+ const size=Math.min(150,spacing-15);
 
-  busy=true;
+ show('giftDrawer',`
 
-  const spacing=420/remaining.length;
-  const size=Math.min(140,spacing-15);
+ <defs>
+ <clipPath id="drawerClip">
+ <rect x="70" y="65" width="460" height="270"/>
+ </clipPath>
+ </defs>
 
-  show('giftDrawer',`
+ <rect width="600" height="400" fill="#251a14"/>
+ <rect x="45" y="35" width="510" height="330" rx="5" fill="url(#wood)" stroke="#9c7443" stroke-width="6"/>
+ <rect x="70" y="65" width="460" height="270" fill="#140c0b"/>
 
-    <defs>
-      <clipPath id="drawerClip">
-        <rect x="70" y="65"
-          width="460" height="270"/>
-      </clipPath>
-    </defs>
+ <g clip-path="url(#drawerClip)">
 
-    <rect width="600" height="400"
-      fill="#251a14"/>
+ <rect x="80" y="75" width="440" height="250" fill="url(#velvet)"/>
 
-    <rect x="45" y="35"
-      width="510" height="330"
-      fill="url(#wood)"
-      stroke="#9c7443" stroke-width="6"/>
+ ${remaining.map((id,i)=>`
+ <g id="gift-${id}" filter="url(#shadow)">
+ <svg x="${90+i*spacing+(spacing-size)/2}" y="${200-size/2}" width="${size}" height="${size}" viewBox="0 0 100 100">
+ ${art(id)}
+ </svg>
+ </g>
+ `).join('')}
 
-    <g clip-path="url(#drawerClip)">
+ <g id="drawerFront" class="drawerFront">
+ <rect x="70" y="65" width="460" height="270" fill="url(#wood)" stroke="#50351f" stroke-width="6"/>
+ <rect x="90" y="85" width="420" height="230" fill="none" stroke="#987043" stroke-width="4"/>
+ <ellipse cx="300" cy="195" rx="35" ry="15" fill="url(#gold)"/>
+ <path d="M275 195Q300 240 325 195" stroke="#c6a269" stroke-width="7" fill="none"/>
+ </g>
 
-      <rect x="70" y="65"
-        width="460" height="270"
-        fill="url(#velvet)"/>
+ </g>
 
-      ${remaining.map((id,i)=>`
+ `);
 
-        <g id="gift-${id}"
-          filter="url(#shadow)">
+ $('back').hidden=true;
 
-          <svg
-            x="${90+i*spacing+(spacing-size)/2}"
-            y="${200-size/2}"
-            width="${size}" height="${size}"
-            viewBox="0 0 100 100">
-            ${art(id)}
-          </svg>
+ await wait(400);
+ noise(1.4,.025);
+ $('drawerFront').classList.add('drawerOpen');
 
-        </g>
+ await wait(1900);
 
-      `).join('')}
+ $('drawerFront').remove();
+ say(message);
+ help('Tap each gift to collect it.');
 
-      <g id="drawerFront" class="drawerFront">
+ busy=false;
+ $('back').hidden=false;
 
-        <rect x="70" y="65"
-          width="460" height="270"
-          fill="url(#wood)"
-          stroke="#50351f" stroke-width="6"/>
+ let count=remaining.length;
 
-        <rect x="90" y="85"
-          width="420" height="230"
-          fill="none" stroke="#987043"
-          stroke-width="4"/>
-
-        <ellipse cx="300" cy="195"
-          rx="35" ry="15" fill="url(#gold)"/>
-
-        <path d="M275 195Q300 240 325 195"
-          stroke="#c6a269" stroke-width="7"
-          fill="none"/>
-
-      </g>
-
-    </g>
-
-  `);
-
-  $('back').hidden=true;
-
-  await wait(400);
-
-  noise(1.4,.025);
-
-  $('drawerFront').classList.add('drawerOpen');
-
-  await wait(1900);
-
-  $('drawerFront').remove();
-
-  say(message);
-  help('Tap each gift to collect it.');
-
-  busy=false;
-  $('back').hidden=false;
-
-  let count=remaining.length;
-
-  remaining.forEach(id=>{
-
-    hot('gift-'+id,()=>{
-
-      inventory.add(id);
-
-      $('gift-'+id).remove();
-
-      drawInventory();
-
-      sound(650,.15,.025);
-
-      count--;
-
-      if(count===0){
-        help('Your gifts are in your inventory.');
-      }else{
-        help('Tap the remaining gifts to collect them.');
-      }
-
-    });
-
+ remaining.forEach(id=>{
+  hot('gift-'+id,()=>{
+   inventory.add(id);
+   $('gift-'+id).remove();
+   drawInventory();
+   sound(650,.15,.025);
+   count--;
+   help(count===0?'Your gifts are in your inventory.':'Tap the remaining gifts to collect them.');
   });
+ });
 }
-
 
 /* REFRESHMENTS */
 
 function refreshments(){
+ if(absent||busy)return;
 
-  if(absent||busy)return;
+ $('inventory').hidden=true;
 
-  $('inventory').hidden=true;
+ show('refreshments',`
 
-  show('refreshments',`
+ <rect width="600" height="400" fill="#35231c"/>
+ <ellipse cx="300" cy="325" rx="290" ry="52" fill="url(#gold)"/>
+ <ellipse cx="300" cy="325" rx="273" ry="39" fill="#675136" stroke="#c1a269" stroke-width="3"/>
 
-    <rect width="600" height="400"
-      fill="#35231c"/>
+ <g id="coffee">
+ <g transform="translate(30 215)">${cup()}</g>
+ <g class="steam" stroke="#e0d2bb" fill="none">
+ <path d="M68 220Q54 195 70 174"/>
+ <path d="M88 220Q104 195 87 170"/>
+ </g>
+ </g>
 
-    <ellipse cx="300" cy="325"
-      rx="290" ry="52" fill="url(#gold)"/>
+ <g id="cappuccino">
+ <g transform="translate(180 215)">${cup('#b7c0ad','#d5b88d')}</g>
+ <path d="M205 240Q216 221 230 235Q244 221 255 240Q230 258 205 240Z" fill="#f1e3cb"/>
+ </g>
 
-    <ellipse cx="300" cy="325"
-      rx="273" ry="39" fill="#675136"/>
+ <g id="energy">
+ <rect x="340" y="120" width="61" height="185" rx="8" fill="#71838a"/>
+ <ellipse cx="370" cy="120" rx="30" ry="8" fill="#b5b7b0"/>
+ <path d="M340 180H401V220H340Z" fill="#9e4e48"/>
+ <path d="M374 150L351 195H370L360 244L389 190H371Z" fill="#d7c8a9"/>
+ <path d="M349 135V290" stroke="#d8d9ce" opacity=".3" stroke-width="4"/>
+ </g>
 
-    <g id="coffee">
+ <g id="cola">
+ <path d="M455 135H540L529 303H466Z" fill="#b4b8a7" fill-opacity=".15" stroke="#c6bda5" stroke-width="2"/>
+ <path d="M460 173H535L526 299H469Z" fill="#4b2115"/>
+ <ellipse cx="497" cy="173" rx="37" ry="9" fill="#794229"/>
+ <g fill="#d7c9aa" fill-opacity=".45">
+ <rect x="470" y="155" width="23" height="25" rx="4" transform="rotate(-15 481 167)"/>
+ <rect x="501" y="160" width="24" height="24" rx="4" transform="rotate(20 513 172)"/>
+ </g>
+ <path d="M469 147L477 290" stroke="#e4dcc7" stroke-width="4" opacity=".3"/>
+ <g fill="#c79861">
+ <circle cx="483" cy="240" r="2"/>
+ <circle cx="510" cy="220" r="2.5"/>
+ <circle cx="495" cy="265" r="2"/>
+ </g>
+ </g>
 
-      <g transform="translate(30 215)">
-        ${cup()}
-      </g>
+ <g fill="#d2b78c" font-size="11" text-anchor="middle">
+ <text x="80" y="370">Black coffee</text>
+ <text x="230" y="370">Cappuccino</text>
+ <text x="370" y="370">Energy drink</text>
+ <text x="497" y="370">Cola</text>
+ </g>
 
-      <path class="steam"
-        d="M68 220Q54 195 70 174
-        M88 220Q104 195 87 170"
-        stroke="#e0d2bb" fill="none"/>
+ `,'Would you like something to drink?','Choose a drink.');
 
-    </g>
+ $('decline').hidden=false;
 
-    <g id="cappuccino">
-
-      <g transform="translate(180 215)">
-        ${cup('#b7c0ad','#d5b88d')}
-      </g>
-
-      <path d="M205 240Q216 221 230 235
-        Q244 221 255 240
-        Q230 258 205 240Z"
-        fill="#f1e3cb"/>
-
-    </g>
-
-    <g id="energy">
-
-      <rect x="340" y="120"
-        width="61" height="185"
-        rx="8" fill="#71838a"/>
-
-      <ellipse cx="370" cy="120"
-        rx="30" ry="8" fill="#b5b7b0"/>
-
-      <path d="M340 180H401V220H340Z"
-        fill="#9e4e48"/>
-
-      <path d="M374 150L351 195H370
-        L360 244L389 190H371Z"
-        fill="#d7c8a9"/>
-
-    </g>
-
-    <g id="cola">
-
-      <path d="M455 135H540L529 303H466Z"
-        fill="#b4b8a7" fill-opacity=".15"
-        stroke="#c6bda5" stroke-width="2"/>
-
-      <path d="M460 173H535L526 299H469Z"
-        fill="#4b2115"/>
-
-      <ellipse cx="497" cy="173"
-        rx="37" ry="9" fill="#794229"/>
-
-      <g fill="#d7c9aa" fill-opacity=".45">
-        <rect x="470" y="155"
-          width="23" height="25" rx="4"
-          transform="rotate(-15 481 167)"/>
-        <rect x="501" y="160"
-          width="24" height="24" rx="4"
-          transform="rotate(20 513 172)"/>
-      </g>
-
-      ${Array.from({length:12},(_,i)=>`
-        <circle class="bubble"
-          cx="${475+(i*13)%45}"
-          cy="${210+(i*19)%80}"
-          r="2" fill="#c79861"
-          style="animation-delay:${i*.2}s"/>
-      `).join('')}
-
-    </g>
-
-  `,
-
-  'Would you like something to drink?',
-  'Choose black coffee, cappuccino, an energy drink or cola.'
-  );
-
-  $('decline').hidden=false;
-
-  ['coffee','cappuccino','energy','cola']
-    .forEach(id=>hot(id,()=>prepareDrink(id)));
+ ['coffee','cappuccino','energy','cola'].forEach(id=>{
+  hot(id,()=>prepareDrink(id));
+ });
 }
 
 async function prepareDrink(drink){
+ busy=true;
 
-  busy=true;
+ const cold=drink==='cola'||drink==='energy';
 
-  const cold=drink==='cola'||drink==='energy';
+ const colour=drink==='cola'?'#4b2115':drink==='energy'?'#b69b4a':drink==='cappuccino'?'#b58c65':'#302016';
 
-  const colour=
-    drink==='cola'?'#4b2115':
-    drink==='energy'?'#b69b4a':
-    drink==='cappuccino'?'#b58c65':
-    '#302016';
+ const label=drink==='cola'?'Cola':drink==='energy'?'Energy':'Coffee';
 
-  const vessel=cold
-    ?'M215 155H385L365 350H235Z'
-    :'M215 195H385L365 330H235Z';
+ const vessel=cold?'M215 155H385L365 350H235Z':'M215 195H385L365 330H235Z';
 
-  show('preparing',`
+ show('preparing',`
 
-    <defs>
-      <clipPath id="glassClip">
-        <path d="${vessel}"/>
-      </clipPath>
-    </defs>
+ <defs>
+ <clipPath id="drinkGlass">
+ <path d="${vessel}"/>
+ </clipPath>
+ </defs>
 
-    <rect width="600" height="400"
-      fill="#302018"/>
+ <rect width="600" height="400" fill="#302018"/>
 
-    <g transform="rotate(125 145 90)">
+ <ellipse cx="300" cy="355" rx="125" ry="18" fill="#100907" opacity=".6"/>
 
-      <path d="M110 0H180V75
-        Q180 90 205 120L205 200
-        Q145 220 85 200V120
-        Q110 90 110 75Z"
-        fill="${cold?'#49261a':'#a5a092'}"
-        stroke="#a47d54" stroke-width="3"/>
+ <g transform="rotate(125 145 90)">
+ <path d="M110 0H180V75Q180 90 205 120L205 200Q145 220 85 200V120Q110 90 110 75Z" fill="${cold?'#49261a':'#a5a092'}" stroke="#a47d54" stroke-width="3"/>
+ <rect x="85" y="125" width="120" height="60" fill="#923b32"/>
+ <text x="145" y="160" font-size="23" text-anchor="middle" font-style="italic" fill="#e2c9a3">${label}</text>
+ </g>
 
-      <rect x="85" y="125"
-        width="120" height="60"
-        fill="#923b32"/>
+ ${cold?'':`
+ <ellipse cx="300" cy="345" rx="120" ry="15" fill="#c2b197"/>
+ <path d="M385 210Q445 195 425 260L375 280" stroke="#c2b197" stroke-width="15" fill="none"/>
+ `}
 
-    </g>
+ <path d="${vessel}" fill="${cold?'#aab2a2':'#c2b197'}" fill-opacity="${cold?'.13':'1'}" stroke="#c7bea7" stroke-width="3"/>
 
-    ${cold?'':`
+ <g clip-path="url(#drinkGlass)">
 
-      <ellipse cx="300" cy="345"
-        rx="120" ry="15" fill="#c2b197"/>
+ <rect class="liquid" x="210" y="210" width="180" height="140" fill="${colour}"/>
 
-      <path d="M385 210Q445 195 425 260
-        L375 280"
-        stroke="#c2b197"
-        stroke-width="15" fill="none"/>
+ ${cold?`
+ <g fill="#d6d5bd" fill-opacity=".35">
+ <rect x="245" y="225" width="49" height="50" rx="7" transform="rotate(-15 270 250)"/>
+ <rect x="303" y="240" width="46" height="47" rx="6" transform="rotate(17 326 263)"/>
+ </g>
 
-    `}
+ ${Array.from({length:22},(_,i)=>`
+ <circle class="bubble" cx="${240+(i*17)%120}" cy="${240+(i*23)%100}" r="${1+i%3}" fill="#d6ad72" style="animation-delay:${i*.12}s"/>
+ `).join('')}
+ `:''}
 
-    <path d="${vessel}"
-      fill="${cold?'#aab2a2':'#c2b197'}"
-      fill-opacity="${cold?'.13':'1'}"
-      stroke="#c7bea7" stroke-width="3"/>
+ </g>
 
-    <g clip-path="url(#glassClip)">
+ <path class="stream" d="M220 142Q280 165 290 225" stroke="${colour}" stroke-width="9" fill="none"/>
 
-      <rect class="liquid"
-        x="210" y="210"
-        width="180" height="140"
-        fill="${colour}"/>
+ <ellipse cx="300" cy="${cold?155:195}" rx="85" ry="12" fill="none" stroke="#d0c8b1" stroke-width="3"/>
 
-      ${cold?`
+ ${drink==='cappuccino'?`
+ <ellipse cx="300" cy="210" rx="75" ry="10" fill="#e2cfac"/>
+ `:''}
 
-        <g fill="#d6d5bd" fill-opacity=".35">
+ ${cold?`
+ <path d="M227 167L245 335" stroke="#e5dfcc" stroke-width="6" opacity=".3"/>
+ `:`
+ <g class="steam" stroke="#e2d4bd" fill="none">
+ <path d="M280 190Q260 165 280 140 M320 190Q340 165 320 140"/>
+ </g>
+ `}
 
-          <rect x="245" y="225"
-            width="49" height="50" rx="7"
-            transform="rotate(-15 270 250)"/>
+ `);
 
-          <rect x="303" y="240"
-            width="46" height="47" rx="6"
-            transform="rotate(17 326 263)"/>
+ $('back').hidden=true;
 
-        </g>
+ noise(3,.035);
 
-        ${Array.from({length:22},(_,i)=>`
-          <circle class="bubble"
-            cx="${240+(i*17)%120}"
-            cy="${240+(i*23)%100}"
-            r="${1+i%3}"
-            fill="#d6ad72"
-            style="animation-delay:${i*.12}s"/>
-        `).join('')}
+ await wait(3100);
 
-      `:''}
+ unlocked=true;
+ busy=false;
 
-    </g>
+ say('There you go.');
 
-    <path class="stream"
-      d="M220 142Q280 165 290 225"
-      stroke="${colour}"
-      stroke-width="9" fill="none"/>
-
-    ${drink==='cappuccino'?`
-      <ellipse cx="300" cy="210"
-        rx="75" ry="10" fill="#e2cfac"/>
-    `:''}
-
-    ${cold?'':`
-      <path class="steam"
-        d="M280 190Q260 165 280 140
-        M320 190Q340 165 320 140"
-        stroke="#e2d4bd" fill="none"/>
-    `}
-
-  `);
-
-  $('back').hidden=true;
-
-  noise(3,.035);
-
-  await wait(3100);
-
-  unlocked=true;
-  busy=false;
-
-  say('There you go.');
-
-  if(welcome){
-
-    $('enter').hidden=false;
-    help('Your drink is ready. Enter the parlour.');
-
-  }else{
-
-    $('back').hidden=false;
-    help('Tap the arrow to return.');
-
-  }
+ if(welcome){
+  $('enter').hidden=false;
+  help('Your drink is ready. Enter the parlour.');
+ }else{
+  $('back').hidden=false;
+  help('Tap the arrow to return.');
+ }
 }
 
 $('decline').onclick=()=>{
-
-  if(busy)return;
-
-  room();
-  say('Make yourself at home.');
-  schedulePhone();
+ if(busy)return;
+ const firstVisit=welcome;
+ room();
+ say('Make yourself at home.');
+ if(firstVisit)schedulePhone();
 };
 
 $('enter').onclick=()=>{
-
-  if(busy)return;
-
-  room();
-  say('Make yourself at home.');
-  schedulePhone();
+ if(busy)return;
+ room();
+ say('Make yourself at home.');
+ schedulePhone();
 };
 
-
-/* BUTTERFLIES */
+/* BUTTERFLY DISPLAY */
 
 function butterflyFrame(){
+ show('butterflies',`
 
-  show('butterflies',`
+ <rect width="600" height="400" fill="#30211b"/>
+ <rect x="80" y="20" width="440" height="360" fill="url(#gold)" stroke="#9d7844" stroke-width="8"/>
+ <rect x="100" y="40" width="400" height="320" fill="#b49b70" stroke="#6e4a2b" stroke-width="5"/>
+ <rect x="115" y="55" width="370" height="290" fill="#c0ab84"/>
 
-    <rect width="600" height="400"
-      fill="#30211b"/>
+ <g id="maddy" transform="translate(300 120) scale(1.3)">${butterfly('#577e9c','#314e79')}</g>
 
-    <rect x="80" y="20"
-      width="440" height="360"
-      fill="url(#gold)"
-      stroke="#9d7844" stroke-width="8"/>
+ <g id="davi" transform="translate(210 245) scale(1.3)">${butterfly('#bd8744','#8d502b')}</g>
 
-    <rect x="100" y="40"
-      width="400" height="320"
-      fill="#b49b70"
-      stroke="#6e4a2b" stroke-width="5"/>
+ <g id="alicia" transform="translate(390 245) scale(1.3)">${butterfly('#ab8396','#79566d')}</g>
 
-    <rect x="115" y="55"
-      width="370" height="290"
-      fill="#c0ab84"/>
+ <path d="M115 55H485L115 160Z" fill="#fff" opacity=".055" pointer-events="none"/>
 
-    <g id="maddy"
-      transform="translate(300 120) scale(1.3)">
-      ${butterfly('#577e9c','#314e79')}
-    </g>
+ `,'','Tap a butterfly to learn its name.');
 
-    <g id="davi"
-      transform="translate(210 245) scale(1.3)">
-      ${butterfly('#bd8744','#8d502b')}
-    </g>
-
-    <g id="alicia"
-      transform="translate(390 245) scale(1.3)">
-      ${butterfly('#ab8396','#79566d')}
-    </g>
-
-  `,'','Tap a butterfly to learn its name.');
-
-  hot('maddy',()=>say('Maddy.'));
-  hot('davi',()=>say('Davi.'));
-  hot('alicia',()=>say('Alicia.'));
+ hot('maddy',()=>say('Maddy.'));
+ hot('davi',()=>say('Davi.'));
+ hot('alicia',()=>say('Alicia.'));
 }
 
-
-/* THE EGG */
+/* WARDROBE AND EGG */
 
 async function wardrobe(){
+ busy=true;
 
-  busy=true;
+ show('wardrobe',`
 
-  show('wardrobe',`
+ <rect width="600" height="400" fill="#302019"/>
+ <rect x="130" y="20" width="340" height="360" fill="url(#wood)"/>
+ <rect x="150" y="40" width="300" height="320" fill="#15100c"/>
 
-    <rect width="600" height="400"
-      fill="#302019"/>
+ <ellipse cx="300" cy="250" rx="140" ry="120" fill="url(#light)"/>
+ <ellipse cx="300" cy="290" rx="110" ry="35" fill="url(#velvet)"/>
+ <ellipse cx="300" cy="240" rx="35" ry="50" fill="url(#egg)"/>
 
-    <rect x="130" y="20"
-      width="340" height="360"
-      fill="url(#wood)"/>
+ <g id="leftDoor" class="leftDoor">
+ <rect x="130" y="20" width="170" height="360" fill="url(#wood)" stroke="#342116" stroke-width="5"/>
+ <circle cx="280" cy="200" r="6" fill="url(#gold)"/>
+ </g>
 
-    <rect x="150" y="40"
-      width="300" height="320"
-      fill="#15100c"/>
+ <g id="rightDoor" class="rightDoor">
+ <rect x="300" y="20" width="170" height="360" fill="url(#wood)" stroke="#342116" stroke-width="5"/>
+ <circle cx="320" cy="200" r="6" fill="url(#gold)"/>
+ </g>
 
-    <ellipse cx="300" cy="250"
-      rx="140" ry="120" fill="url(#light)"/>
+ `);
 
-    <ellipse cx="300" cy="290"
-      rx="110" ry="35" fill="url(#velvet)"/>
+ await wait(200);
 
-    <ellipse cx="300" cy="240"
-      rx="35" ry="50" fill="url(#egg)"/>
+ sound(95,.4,.025);
 
-    <g id="leftDoor" class="leftDoor">
+ $('leftDoor').classList.add('wardrobeOpen');
+ $('rightDoor').classList.add('wardrobeOpen');
 
-      <rect x="130" y="20"
-        width="170" height="360"
-        fill="url(#wood)"
-        stroke="#342116" stroke-width="5"/>
+ await wait(1400);
 
-      <circle cx="280" cy="200"
-        r="6" fill="url(#gold)"/>
+ say('I wear a fragile shell, yet carry life within. Once broken, I cannot be made whole again. What am I?');
 
-    </g>
-
-    <g id="rightDoor" class="rightDoor">
-
-      <rect x="300" y="20"
-        width="170" height="360"
-        fill="url(#wood)"
-        stroke="#342116" stroke-width="5"/>
-
-      <circle cx="320" cy="200"
-        r="6" fill="url(#gold)"/>
-
-    </g>
-
-  `);
-
-  await wait(200);
-
-  sound(95,.4,.025);
-
-  $('leftDoor').classList.add('wardrobeOpen');
-  $('rightDoor').classList.add('wardrobeOpen');
-
-  await wait(1400);
-
-  say(
-    'I wear a fragile shell, yet carry life within. '+
-    'Once broken, I cannot be made whole again. '+
-    'What am I?'
-  );
-
-  help('');
-
-  busy=false;
+ help('');
+ busy=false;
 }
-
 
 /* CABINET */
 
 function cabinet(){
+ if(!unlocked||absent)return;
 
-  if(!unlocked||absent)return;
+ show('cabinet',`
 
-  show('cabinet',`
+ <rect width="600" height="400" fill="#302019"/>
+ <rect x="50" y="25" width="500" height="350" fill="url(#wood)" stroke="#b28a4e" stroke-width="6"/>
+ <rect x="70" y="45" width="460" height="310" fill="#211915"/>
+ <path d="M70 200H530" stroke="#a17a48" stroke-width="8"/>
 
-    <rect width="600" height="400"
-      fill="#302019"/>
+ <g id="earring">
+ <circle cx="185" cy="120" r="25" stroke="url(#gold)" stroke-width="7" fill="none"/>
+ <ellipse cx="185" cy="153" rx="10" ry="15" fill="#c4bba6"/>
+ </g>
 
-    <rect x="50" y="25"
-      width="500" height="350"
-      fill="url(#wood)"
-      stroke="#b28a4e" stroke-width="6"/>
+ <g id="tooth">
+ <path d="M365 80Q395 60 425 80Q440 100 421 132L413 168L395 137L380 168L371 130Q350 100 365 80Z" fill="url(#egg)"/>
+ </g>
 
-    <rect x="70" y="45"
-      width="460" height="310"
-      fill="#211915"/>
+ <g id="hotelKey">
+ <circle cx="150" cy="270" r="22" fill="none" stroke="url(#gold)" stroke-width="9"/>
+ <path d="M170 270H245V290H230V280H210V290H195V270" fill="url(#gold)"/>
+ </g>
 
-    <path d="M70 200H530"
-      stroke="#a17a48" stroke-width="8"/>
+ <g id="cabinetDoll" transform="translate(350 235) scale(.48)">${doll()}</g>
 
-    <g id="earring">
+ `,'','Tap an object to examine it.');
 
-      <circle cx="185" cy="120"
-        r="25" stroke="url(#gold)"
-        stroke-width="7" fill="none"/>
-
-      <ellipse cx="185" cy="153"
-        rx="10" ry="15" fill="#c4bba6"/>
-
-    </g>
-
-    <g id="tooth">
-
-      <path d="M365 80Q395 60 425 80
-        Q440 100 421 132L413 168
-        L395 137L380 168L371 130
-        Q350 100 365 80Z"
-        fill="url(#egg)"/>
-
-    </g>
-
-    <g id="hotelKey">
-
-      <circle cx="150" cy="270"
-        r="22" fill="none"
-        stroke="url(#gold)" stroke-width="9"/>
-
-      <path d="M170 270H245V290
-        H230V280H210V290H195V270"
-        fill="url(#gold)"/>
-
-    </g>
-
-    <g id="cabinetDoll"
-      transform="translate(350 235) scale(.48)">
-      ${doll()}
-    </g>
-
-  `,'','Tap an object to examine it.');
-
-  hot('earring',()=>{
-    say('I still have the other one. Somewhere.');
-  });
-
-  hot('tooth',()=>{
-    say("It's mine.");
-  });
-
-  hot('hotelKey',()=>{
-    say("I don't think the hotel exists anymore.");
-  });
-
-  hot('cabinetDoll',()=>{
-    say('She loves her dolls.');
-  });
+ hot('earring',()=>say('I still have the other one. Somewhere.'));
+ hot('tooth',()=>say("It's mine."));
+ hot('hotelKey',()=>say("I don't think the hotel exists anymore."));
+ hot('cabinetDoll',()=>say('She loves her dolls.'));
 }
 
-
-/* THE LITTLE DOOR */
+/* TINY DOOR */
 
 function smallDoor(){
+ show('smallDoor',backdrop()+`
 
-  show('smallDoor',backdrop()+`
+ <rect x="180" y="65" width="240" height="290" rx="100" fill="#0b0806"/>
+ <g transform="translate(255 155) scale(.7)">${doll()}</g>
+ <path d="M180 65L95 100V350L180 355Z" fill="url(#pink)" stroke="#6e444d" stroke-width="5"/>
 
-    <rect x="180" y="65"
-      width="240" height="290"
-      rx="100" fill="#0b0806"/>
-
-    <g transform="translate(255 155) scale(.7)">
-      ${doll()}
-    </g>
-
-    <path d="M180 65L95 100V350L180 355Z"
-      fill="url(#pink)"
-      stroke="#6e444d" stroke-width="5"/>
-
-  `,
-
-  "Hello. I'm also Gill.",
-  'Tap the arrow to return.'
-  );
+ `,"Hello. I'm also Gill.",'Tap the arrow to return.');
 }
-
 
 /* DUMBWAITER */
 
 function dumbwaiter(){
+ selected=null;
+ drawInventory();
 
-  selected=null;
+ show('dumbwaiter',`
 
-  drawInventory();
+ <rect width="600" height="400" fill="#302019"/>
 
-  show('dumbwaiter',`
+ <defs>
+ <clipPath id="liftClip">
+ <rect x="170" y="40" width="260" height="290"/>
+ </clipPath>
+ </defs>
 
-    <rect width="600" height="400"
-      fill="#302019"/>
+ <rect x="150" y="20" width="300" height="330" fill="url(#wood)" stroke="#a17b48" stroke-width="5"/>
+ <rect x="170" y="40" width="260" height="290" fill="#100b08"/>
 
-    <defs>
-      <clipPath id="liftClip">
-        <rect x="170" y="40"
-          width="260" height="290"/>
-      </clipPath>
-    </defs>
+ <g id="lift" class="open" clip-path="url(#liftClip)">
 
-    <rect x="150" y="20"
-      width="300" height="330"
-      fill="url(#wood)"
-      stroke="#a17b48" stroke-width="5"/>
+ <g class="tray">
+ <path d="M190 0V290M410 0V290" stroke="#9e8968" stroke-width="3"/>
+ <rect x="180" y="280" width="240" height="30" fill="url(#wood)"/>
+ <g id="liftItem"></g>
+ </g>
 
-    <rect x="170" y="40"
-      width="260" height="290"
-      fill="#100b08"/>
+ <g class="shutter">
+ <rect x="170" y="40" width="260" height="290" fill="url(#wood)"/>
+ ${Array.from({length:20},(_,i)=>`
+ <path d="M170 ${45+i*14}H430" stroke="#302016" stroke-width="2"/>
+ `).join('')}
+ </g>
 
-    <g id="lift" class="open"
-      clip-path="url(#liftClip)">
+ </g>
 
-      <g class="tray">
+ <g id="handle">
+ <rect x="260" y="355" width="80" height="20" rx="5" fill="url(#gold)"/>
+ <rect x="275" y="360" width="50" height="10" fill="#38271a"/>
+ </g>
 
-        <path d="M190 0V290M410 0V290"
-          stroke="#9e8968" stroke-width="3"/>
+ `,'Place an object inside. Something else will be returned to you.','Select an original object from your inventory, then tap the brass handle.');
 
-        <rect x="180" y="280"
-          width="240" height="30"
-          fill="url(#wood)"/>
-
-        <g id="liftItem"></g>
-
-      </g>
-
-      <g class="shutter">
-
-        <rect x="170" y="40"
-          width="260" height="290"
-          fill="url(#wood)"/>
-
-        ${Array.from({length:20},(_,i)=>`
-          <path d="M170 ${45+i*14}H430"
-            stroke="#302016" stroke-width="2"/>
-        `).join('')}
-
-      </g>
-
-    </g>
-
-    <g id="handle">
-
-      <rect x="260" y="355"
-        width="80" height="20"
-        rx="5" fill="url(#gold)"/>
-
-      <rect x="275" y="360"
-        width="50" height="10"
-        fill="#38271a"/>
-
-    </g>
-
-  `,
-
-  'Place an object inside. Something else will be returned to you.',
-
-  'Select an original object from your inventory, then tap the brass handle. Collect the object that returns.'
-  );
-
-  hot('handle',exchange);
+ hot('handle',exchange);
 }
 
 async function exchange(){
+ if(!selected||!swaps[selected]||!inventory.has(selected)){
+  help('Select an original object from your inventory first.');
+  return;
+ }
 
-  if(!selected||
-    !swaps[selected]||
-    !inventory.has(selected)){
+ busy=true;
+ say('');
+ help('');
 
-    help('Select an original object first.');
-    return;
-  }
+ const outgoing=selected;
+ const incoming=swaps[outgoing];
 
-  busy=true;
+ $('lift').classList.remove('open');
 
-  $('back').hidden=true;
+ sound(85,.5,.04);
+ await wait(1100);
 
-  const outgoing=selected;
-  const incoming=swaps[outgoing];
+ $('lift').classList.add('up');
+ await wait(1600);
 
-  say('');
-  help('');
+ inventory.delete(outgoing);
+ selected=null;
+ drawInventory();
 
-  $('lift').classList.remove('open');
+ $('liftItem').innerHTML=`
+ <svg x="235" y="135" width="130" height="130" viewBox="0 0 100 100">
+ ${art(incoming)}
+ </svg>`;
 
-  sound(85,.5,.04);
+ await wait(500);
 
-  await wait(1100);
+ $('lift').classList.remove('up');
+ await wait(1600);
 
-  $('lift').classList.add('up');
+ $('lift').classList.add('open');
+ await wait(1100);
 
-  await wait(1600);
+ help('Something has returned. Tap the object to collect it.');
 
-  inventory.delete(outgoing);
-  selected=null;
+ const item=$('liftItem');
+ item.style.cursor='pointer';
+ item.setAttribute('tabindex','0');
+ item.setAttribute('role','button');
+ item.setAttribute('aria-label',names[incoming]);
 
+ function collect(){
+  inventory.add(incoming);
+  item.innerHTML='';
+  item.onclick=null;
+  item.onkeydown=null;
+  busy=false;
   drawInventory();
+  help('Exchange another object or return to the parlour.');
+ }
 
-  $('liftItem').innerHTML=`
+ item.onclick=collect;
 
-    <svg x="235" y="135"
-      width="130" height="130"
-      viewBox="0 0 100 100">
-      ${art(incoming)}
-    </svg>
-
-  `;
-
-  await wait(500);
-
-  $('lift').classList.remove('up');
-
-  await wait(1600);
-
-  $('lift').classList.add('open');
-
-  await wait(1100);
-
-  help('Something has returned. Tap it to collect it.');
-
-  const item=$('liftItem');
-
-  item.style.cursor='pointer';
-  item.setAttribute('tabindex','0');
-  item.setAttribute('role','button');
-
-  function collect(){
-
-    inventory.add(incoming);
-
-    item.innerHTML='';
-    item.onclick=null;
-    item.onkeydown=null;
-
-    busy=false;
-
-    $('back').hidden=false;
-
-    drawInventory();
-
-    help('Exchange another object or return.');
+ item.onkeydown=e=>{
+  if(e.key==='Enter'||e.key===' '){
+   e.preventDefault();
+   collect();
   }
-
-  item.onclick=collect;
-
-  item.onkeydown=e=>{
-    if(e.key==='Enter'||e.key===' '){
-      e.preventDefault();
-      collect();
-    }
-  };
+ };
 }
-
 
 /* TELEPHONE */
 
 function schedulePhone(){
+ clearTimeout(phoneTimer);
+ clearInterval(ringTimer);
 
-  clearTimeout(phoneTimer);
-  clearInterval(ringTimer);
+ phoneTimer=setTimeout(()=>{
+  if(currentScene!=='room'||busy){
+   schedulePhone();
+   return;
+  }
 
-  phoneTimer=setTimeout(()=>{
+  ringing=true;
+  $('phoneBody')?.classList.add('ringing');
 
-    if(scene!=='room'||busy){
+  let count=0;
 
-      schedulePhone();
-      return;
-    }
+  ringTimer=setInterval(()=>{
+   if(currentScene!=='room'||++count>16){
+    clearInterval(ringTimer);
+    ringing=false;
+    $('phoneBody')?.classList.remove('ringing');
+    schedulePhone();
+    return;
+   }
 
-    ringing=true;
+   sound(470,.12,.035);
+   sound(570,.12,.025);
 
-    const phone=$('phoneBody');
+  },400);
 
-    if(phone)phone.classList.add('ringing');
-
-    let count=0;
-
-    ringTimer=setInterval(()=>{
-
-      if(scene!=='room'||++count>16){
-
-        clearInterval(ringTimer);
-
-        ringing=false;
-
-        const p=$('phoneBody');
-
-        if(p)p.classList.remove('ringing');
-
-        schedulePhone();
-        return;
-      }
-
-      sound(470,.12,.035);
-      sound(570,.12,.025);
-
-    },400);
-
-  },15000+Math.random()*25000);
+ },15000+Math.random()*25000);
 }
 
 async function telephone(){
+ clearInterval(ringTimer);
+ clearTimeout(phoneTimer);
+ ringing=false;
 
-  clearInterval(ringTimer);
-  clearTimeout(phoneTimer);
+ show('telephone',`
 
-  ringing=false;
+ <rect width="600" height="400" fill="url(#wood)"/>
+ <g transform="translate(90 100) scale(2.8)">${telephoneArt()}</g>
 
-  show('telephone',`
+ `,'','Listen.');
 
-    <rect width="600" height="400"
-      fill="url(#wood)"/>
+ busy=true;
 
-    <g transform="translate(90 100) scale(2.8)">
-      ${telephoneArt()}
-    </g>
+ noise(5,.035);
 
-  `,'','Listen.');
+ for(let i=0;i<12;i++){
+  sound(900+Math.random()*1800,.08,.012);
+  await wait(400);
+ }
 
-  busy=true;
+ busy=false;
 
-  noise(5,.035);
-
-  for(let i=0;i<12;i++){
-
-    sound(
-      900+Math.random()*1800,
-      .08,.012
-    );
-
-    await wait(400);
-  }
-
-  busy=false;
-
-  help('Tap the arrow to return.');
-
-  schedulePhone();
+ help('Tap the arrow to return.');
+ schedulePhone();
 }
 
-
-/* LEAVE */
+/* LEAVING */
 
 async function leave(){
+ busy=true;
 
-  busy=true;
+ clearTimeout(phoneTimer);
+ clearInterval(ringTimer);
 
-  clearTimeout(phoneTimer);
-  clearInterval(ringTimer);
+ say(absent?'':"Okay. I'll be here.");
+ help('');
 
-  say(absent?'':"Okay. I'll be here.");
+ await wait(1800);
 
-  help('');
+ $('music').pause();
+ $('music').currentTime=0;
 
-  await wait(1800);
-
-  $('music').pause();
-  $('music').currentTime=0;
-
-  entrance();
+ entrance();
 }
 
 $('back').onclick=()=>{
-
-  if(!busy)room();
+ if(!busy)room();
 };
+
+/* START */
 
 entrance();
 
