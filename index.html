@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -178,7 +179,7 @@ button,.hot{cursor:pointer}
 .up .tray{transform:translateY(-300px)}
 
 .drawerFront{transition:transform 1.8s ease}
-.drawerOpen{transform:translateY(300px)}
+.drawerOpen{transform:translateY(320px)}
 
 .leftDoor,.rightDoor{
  transition:transform 1.4s;
@@ -193,6 +194,38 @@ button,.hot{cursor:pointer}
  transform-box:fill-box;
  transform-origin:center;
  animation:ring .1s infinite alternate;
+}
+
+#pillow{
+ transition:transform 1.2s ease;
+ transform-box:fill-box;
+ transform-origin:center;
+}
+
+#pillow.lifted{
+ transform:translate(-35px,-65px) rotate(-5deg);
+}
+
+#scene.lightFlicker{
+ animation:lightFlicker 1.4s linear;
+}
+
+#pendulumChain{
+ transform-origin:300px 45px;
+ transition:transform 2s ease-out;
+}
+
+#pendulumChain.swinging{
+ animation:pendulumSwing 1.4s ease-in-out infinite;
+}
+
+.pendulumAnswer{
+ transition:fill 1.5s,filter 1.5s;
+}
+
+.pendulumAnswer.illuminated{
+ fill:#fff1b8;
+ filter:drop-shadow(0 0 8px #e9bd65);
 }
 
 @keyframes arrival{
@@ -252,17 +285,6 @@ button,.hot{cursor:pointer}
  to{transform:rotate(3deg)}
 }
 
-@media(max-width:600px){
- #screen{border-width:5px}
- #caption{font-size:13px;min-height:42px}
- .item{width:49px;height:49px}
- #inventory{padding:6px;gap:4px}
-}
-
-#scene.lightFlicker{
- animation:lightFlicker 1.4s linear;
-}
-
 @keyframes lightFlicker{
  0%,100%{filter:brightness(1)}
  12%{filter:brightness(.2)}
@@ -273,27 +295,16 @@ button,.hot{cursor:pointer}
  72%{filter:brightness(.9)}
 }
 
-#pendulumChain{
- transform-origin:300px 45px;
- transition:transform 2s ease-out;
-}
-
-#pendulumChain.swinging{
- animation:pendulumSwing 1.4s ease-in-out infinite;
-}
-
 @keyframes pendulumSwing{
  0%,100%{transform:rotate(-24deg)}
  50%{transform:rotate(24deg)}
 }
 
-.pendulumAnswer{
- transition:fill 1.5s,filter 1.5s;
-}
-
-.pendulumAnswer.illuminated{
- fill:#fff1b8;
- filter:drop-shadow(0 0 8px #e9bd65);
+@media(max-width:600px){
+ #screen{border-width:5px}
+ #caption{font-size:13px;min-height:42px}
+ .item{width:49px;height:49px}
+ #inventory{padding:6px;gap:4px}
 }
 
 @media(prefers-reduced-motion:reduce){
@@ -304,7 +315,6 @@ button,.hot{cursor:pointer}
 </head>
 
 <body>
-
 <main>
 
 <div id="screen">
@@ -315,21 +325,15 @@ button,.hot{cursor:pointer}
 <div id="help"></div>
 
 <form id="passwordForm" hidden>
- <input id="password"
- type="password"
- placeholder="Password"
- autocomplete="off"
- required>
+ <input id="password" type="password"
+ placeholder="Password" autocomplete="off" required>
  <button type="submit">Enter</button>
 </form>
 
 <form id="guestForm" hidden>
- <input id="guestName"
- type="text"
- placeholder="Your name"
- autocomplete="off"
- maxlength="60"
- required>
+ <input id="guestName" type="text"
+ placeholder="Your name" autocomplete="off"
+ maxlength="60" required>
  <button type="submit">Sign the guestbook</button>
 </form>
 
@@ -356,12 +360,28 @@ let unlocked=false;
 let welcome=false;
 let selected=null;
 let currentScene='entrance';
+
 let ringing=false;
 let phoneTimer;
 let ringTimer;
 let audioContext;
+
 let previousFortune=-1;
 let previousInitial='';
+let cabinetKeyCollected=false;
+
+let paranormalTimer;
+let bedroomTimer;
+let musicEffectToken=0;
+let slowing=false;
+
+let pillowLifted=false;
+let jarRevealed=false;
+let thirdSlipper=false;
+
+let jarTaken=false;
+let miniGillHelped=false;
+let correspondenceUnlocked=false;
 
 const originals=['spoon','ball','crow','seed','rose'];
 
@@ -382,28 +402,31 @@ const names={
  seed:'Sunflower seed',
  rose:'Red rose',
  horse:'Photograph of a horse',
- boy: 'doll',
+ boy:'doll',
  cups:'Two mismatched teacups',
  blue:'Blue feather',
  scissors:'Antique scissors',
  button:'Silver button',
  coin:'Old coin',
  key:'Little key',
+ cabinetKey:'Cabinet key',
  bead:'Blue glass bead',
  lipstick:'Vintage red lipstick',
  dreamcatcher:'Dreamcatcher',
  pen:'Black and gold fountain pen',
  fan:'Spanish flamenco fan',
  lollies:'Assorted lollies',
- marzipan:'Marzipan sweets'
+ marzipan:'Marzipan sweets',
+ buttonJar:'Jar of buttons and pearl beads'
 };
 
 const fortunes=[
  'Something beautiful is happening without your knowledge.',
  'Who are you when noone is looking?.',
  'I had a strange dream last night.',
- 'Its quiet here but I feel safe.',
+ 'Its quiet here but I feel safe.'
 ];
+
 
 /* SOUND */
 
@@ -411,16 +434,22 @@ function sound(f,d=.2,v=.05){
  try{
   audioContext??=new(window.AudioContext||window.webkitAudioContext)();
   audioContext.resume();
+
   const o=audioContext.createOscillator();
   const g=audioContext.createGain();
+
   o.type='triangle';
   o.frequency.value=f;
+
   g.gain.setValueAtTime(v,audioContext.currentTime);
   g.gain.exponentialRampToValueAtTime(.001,audioContext.currentTime+d);
+
   o.connect(g);
   g.connect(audioContext.destination);
+
   o.start();
   o.stop(audioContext.currentTime+d);
+
  }catch(e){}
 }
 
@@ -428,22 +457,37 @@ function noise(d=1,v=.035){
  try{
   audioContext??=new(window.AudioContext||window.webkitAudioContext)();
   audioContext.resume();
-  const b=audioContext.createBuffer(1,Math.floor(audioContext.sampleRate*d),audioContext.sampleRate);
+
+  const b=audioContext.createBuffer(
+   1,
+   Math.floor(audioContext.sampleRate*d),
+   audioContext.sampleRate
+  );
+
   const a=b.getChannelData(0);
-  for(let i=0;i<a.length;i++)a[i]=Math.random()*2-1;
+
+  for(let i=0;i<a.length;i++){
+   a[i]=Math.random()*2-1;
+  }
+
   const s=audioContext.createBufferSource();
   const f=audioContext.createBiquadFilter();
   const g=audioContext.createGain();
+
   s.buffer=b;
   f.type='lowpass';
   f.frequency.value=1500;
   g.gain.value=v;
+
   s.connect(f);
   f.connect(g);
   g.connect(audioContext.destination);
+
   s.start();
+
  }catch(e){}
 }
+
 
 /* TEXTURES */
 
@@ -512,7 +556,7 @@ const defs=`
  <stop offset="1" stop-color="#080706"/>
 </radialGradient>
 
-<radialGradient id="egg">
+<radialGradient id="ivory">
  <stop stop-color="#f0e6ca"/>
  <stop offset=".65" stop-color="#d0c4a7"/>
  <stop offset="1" stop-color="#8b795e"/>
@@ -530,6 +574,37 @@ const defs=`
  <stop offset="1" stop-color="#817593" stop-opacity="0"/>
 </radialGradient>
 
+<linearGradient id="bedLinen">
+ <stop stop-color="#9d927d"/>
+ <stop offset=".4" stop-color="#ddd4bd"/>
+ <stop offset=".7" stop-color="#c5baa1"/>
+ <stop offset="1" stop-color="#93866d"/>
+</linearGradient>
+
+<linearGradient id="bedBlanket">
+ <stop stop-color="#52413e"/>
+ <stop offset=".35" stop-color="#8b716a"/>
+ <stop offset=".65" stop-color="#a08779"/>
+ <stop offset="1" stop-color="#5a4640"/>
+</linearGradient>
+
+<linearGradient id="bedroomWindow">
+ <stop stop-color="#0a1019"/>
+ <stop offset="1" stop-color="#343c48"/>
+</linearGradient>
+
+<radialGradient id="pendulumIvory">
+ <stop stop-color="#e2d3b0"/>
+ <stop offset="1" stop-color="#9b8057"/>
+</radialGradient>
+
+<linearGradient id="pendulumCrystal">
+ <stop stop-color="#706b76"/>
+ <stop offset=".35" stop-color="#e3d9cb"/>
+ <stop offset=".6" stop-color="#aaa1b2"/>
+ <stop offset="1" stop-color="#504952"/>
+</linearGradient>
+
 <filter id="shadow" x="-30%" y="-30%" width="160%" height="160%">
  <feDropShadow dx="4" dy="7" stdDeviation="4" flood-color="#080503" flood-opacity=".7"/>
 </filter>
@@ -541,6 +616,7 @@ const defs=`
 
 </defs>`;
 
+
 /* SCENE ENGINE */
 
 function say(t=''){
@@ -551,31 +627,53 @@ function help(t=''){
  $('help').textContent=t;
 }
 
+function isBedroomScene(name=currentScene){
+ return ['bedroom','bedroomEnvelope','bedroomJar'].includes(name);
+}
+
 function show(name,art,text='',instructions=''){
+
+ if(isBedroomScene()&&!isBedroomScene(name)){
+  stopBedroomMusic();
+ }
+
  currentScene=name;
+
  $('scene').innerHTML=`
  <svg viewBox="0 0 600 400" xmlns="http://www.w3.org/2000/svg">
  ${defs}
  ${art}
  <rect width="600" height="400" filter="url(#grain)" opacity=".09" pointer-events="none"/>
  </svg>`;
+
  $('guestForm').hidden=true;
  $('passwordForm').hidden=true;
  $('decline').hidden=true;
  $('enter').hidden=true;
- $('back').hidden=name==='room'||name==='entrance'||welcome;
+
+ $('back').hidden=
+ name==='room'||name==='entrance'||welcome;
+
  say(text);
  help(instructions);
 }
 
 function hot(id,action){
+
  const e=$(id);
+
  if(!e)return;
+
  e.classList.add('hot');
+
  e.setAttribute('role','button');
  e.setAttribute('tabindex','0');
  e.setAttribute('aria-label',id);
- e.onclick=()=>{if(!busy)action()};
+
+ e.onclick=()=>{
+  if(!busy)action();
+ };
+
  e.onkeydown=event=>{
   if(event.key==='Enter'||event.key===' '){
    event.preventDefault();
@@ -585,6 +683,7 @@ function hot(id,action){
 }
 
 function backdrop(){
+
  return `
  <rect width="600" height="400" fill="url(#wall)"/>
  <rect y="280" width="600" height="120" fill="url(#wood)"/>
@@ -594,6 +693,7 @@ function backdrop(){
 }
 
 function door(x,y,w,h,id){
+
  return `
  <g id="${id}" filter="url(#shadow)">
  <rect x="${x-5}" y="${y-5}" width="${w+10}" height="${h+5}" fill="url(#gold)"/>
@@ -605,6 +705,7 @@ function door(x,y,w,h,id){
 }
 
 function curtains(){
+
  return `
  <g pointer-events="none">
  <path d="M0 0H95Q35 110 35 400H0Z M600 0H505Q565 110 565 400H600Z" fill="url(#velvet)"/>
@@ -613,63 +714,129 @@ function curtains(){
  </g>`;
 }
 
+
 /* GILL THE CLOWN */
 
-function doll(){
+function doll(eye='normal'){
+
  return `
+
  <path d="M42 140L35 198H53L65 155L77 198H95L87 140" fill="url(#cloth)"/>
+
  <ellipse cx="44" cy="200" rx="14" ry="6" fill="#211713"/>
  <ellipse cx="86" cy="200" rx="14" ry="6" fill="#211713"/>
+
  <path d="M45 91L22 145L35 151L57 110 M85 91L108 145L95 151L73 110" fill="url(#cloth)" stroke="#85715b"/>
+
  <circle cx="28" cy="150" r="7" fill="url(#skin)"/>
  <circle cx="102" cy="150" r="7" fill="url(#skin)"/>
+
  <path d="M43 90H87L92 159Q65 170 38 159Z" fill="url(#cloth)"/>
+
  <circle cx="65" cy="122" r="6" fill="#34251d"/>
  <circle cx="65" cy="145" r="6" fill="#34251d"/>
+
  <path d="M28 91L40 80L49 88L57 80L65 90L74 80L84 88L96 91L87 108L75 101L65 111L53 101L42 108Z" fill="url(#cloth)" stroke="#8b795e"/>
+
  <path d="M24 48Q19 5 65 5Q111 5 106 48L110 85Q94 96 81 84H49Q35 96 20 85Z" fill="#201916"/>
+
  <ellipse cx="65" cy="51" rx="31" ry="36" fill="url(#skin)"/>
+
  <path d="M34 40Q26 12 65 12Q103 12 96 40L84 34L75 40L65 33L55 40L45 34Z" fill="#201916"/>
+
  <g class="blink">
+
  <ellipse cx="51" cy="51" rx="7" ry="6" fill="#d9c8b0"/>
- <ellipse cx="79" cy="51" rx="7" ry="6" fill="#d9c8b0"/>
  <ellipse cx="51" cy="51" rx="4.5" ry="5.5" fill="#30251f"/>
- <ellipse cx="79" cy="51" rx="4.5" ry="5.5" fill="#30251f"/>
  <circle cx="52" cy="49" r="1.5" fill="#eee2cc"/>
+
+ ${eye==='normal'?`
+
+ <ellipse cx="79" cy="51" rx="7" ry="6" fill="#d9c8b0"/>
+ <ellipse cx="79" cy="51" rx="4.5" ry="5.5" fill="#30251f"/>
  <circle cx="80" cy="49" r="1.5" fill="#eee2cc"/>
+
+ `:''}
+
  </g>
+
+ ${eye==='missing'?`
+
+ <ellipse cx="79" cy="51" rx="7.5" ry="7" fill="#34221d"/>
+
+ <ellipse cx="79" cy="51" rx="4.8" ry="4.8" fill="#100b09"/>
+
+ <path d="M72 46Q79 40 86 46" stroke="#815c4c" fill="none"/>
+
+ `:''}
+
+ ${eye==='button'?`
+
+ <circle cx="79" cy="51" r="7" fill="#a59d8e" stroke="#51463a"/>
+
+ <circle cx="79" cy="51" r="5" fill="none" stroke="#d7c9ae"/>
+
+ <g fill="#30251d">
+ <circle cx="77" cy="49" r="1"/>
+ <circle cx="81" cy="49" r="1"/>
+ <circle cx="77" cy="53" r="1"/>
+ <circle cx="81" cy="53" r="1"/>
+ </g>
+
+ <path d="M77 49L81 53M81 49L77 53" stroke="#61503c" stroke-width=".7"/>
+
+ `:''}
+
  <ellipse cx="43" cy="65" rx="8" ry="5" fill="#a64c50"/>
  <ellipse cx="87" cy="65" rx="8" ry="5" fill="#a64c50"/>
+
  <path d="M51 60L47 70L55 65 M79 60L83 70L75 65" fill="#493833"/>
+
  <path d="M56 77Q65 67 74 77Q65 80 56 77" fill="#913c43"/>
+
  <path d="M32 22L65 -40L98 22Z" fill="url(#cloth)" stroke="#78674f"/>
+
  <circle cx="65" cy="-40" r="8" fill="#3c2923"/>
+
  `;
 }
+
 
 /* BUTTERFLIES */
 
 function butterfly(c,a){
+
  return `
+
  <g class="wings">
+
  <path d="M0 0C-13 -28 -49 -36 -49 -9C-49 9 -23 14 0 0Z M0 0C13 -28 49 -36 49 -9C49 9 23 14 0 0Z" fill="${c}" stroke="#2d2118" stroke-width="2"/>
+
  <path d="M0 1C-37 0 -42 28 -21 31C-8 32 -3 15 0 1Z M0 1C37 0 42 28 21 31C8 32 3 15 0 1Z" fill="${a}" stroke="#302218" stroke-width="2"/>
+
  <path d="M0 0L-38 -17 M0 0L-24 -25 M0 0L38 -17 M0 0L24 -25 M0 0L-22 24 M0 0L22 24" stroke="#33271e" fill="none"/>
+
  <g fill="#d9c3a0">
  <circle cx="-36" cy="-12" r="3"/>
  <circle cx="36" cy="-12" r="3"/>
  <circle cx="-22" cy="21" r="2.5"/>
  <circle cx="22" cy="21" r="2.5"/>
  </g>
+
  </g>
+
  <ellipse rx="3" ry="18" fill="#34281d"/>
+
  <path d="M-1 -14Q-6 -25 -12 -28 M1 -14Q6 -25 12 -28" stroke="#34281d" fill="none"/>
+
  `;
 }
+
 
 /* INVENTORY ART */
 
 function feather(c){
+
  return `
  <path d="M20 88Q25 20 80 9Q85 58 20 88" fill="${c}"/>
  <path d="M14 96L77 14 M35 72L30 46 M48 55L43 30 M48 55L75 45" stroke="#b4b2a6" fill="none"/>
@@ -677,7 +844,19 @@ function feather(c){
 }
 
 function art(id){
+
+ if(id==='cabinetKey')id='key';
+
+ if(id==='buttonJar'){
+
+  return `
+  <g transform="translate(-100 -82) scale(.5)">
+  ${buttonJar(false)}
+  </g>`;
+ }
+
  return ({
+
  spoon:`
  <ellipse cx="50" cy="25" rx="15" ry="21" fill="#aeb3af"/>
  <ellipse cx="48" cy="24" rx="9" ry="14" fill="#deded2"/>
@@ -688,6 +867,7 @@ function art(id){
  <ellipse cx="39" cy="34" rx="17" ry="13" fill="#b66d59"/>`,
 
  crow:feather('#343b3e'),
+
  blue:feather('#4779b8'),
 
  seed:`
@@ -846,120 +1026,212 @@ function art(id){
  <path d="M35 68Q50 60 65 68" stroke="#ead7bc" stroke-width="3" fill="none"/>`
 
  })[id]||'';
+
 }
 
+
 function drawInventory(){
+
  $('inventory').innerHTML='';
+
  inventory.forEach(id=>{
+
   const b=document.createElement('button');
+
   b.type='button';
   b.className='item'+(selected===id?' selected':'');
   b.title=names[id];
   b.setAttribute('aria-label',names[id]);
-  b.innerHTML=`<svg viewBox="0 0 100 100">${art(id)}</svg>`;
+
+  b.innerHTML=`
+  <svg viewBox="0 0 100 100">
+  ${art(id)}
+  </svg>`;
+
   b.onclick=()=>{
+
    if(busy)return;
+
    selected=id;
+
    drawInventory();
+
    if(currentScene==='dumbwaiter'){
+
     if(!swaps[id]){
+
      selected=null;
+
      $('liftItem').innerHTML='';
+
      drawInventory();
+
      help('Choose one of the original objects to exchange.');
+
      return;
     }
+
     $('liftItem').innerHTML=`
-    <svg x="235" y="135" width="130" height="130" viewBox="0 0 100 100">${art(id)}</svg>`;
+    <svg x="235" y="135" width="130" height="130" viewBox="0 0 100 100">
+    ${art(id)}
+    </svg>`;
+
     help('Tap the brass handle to send your object away.');
+
+   }else if(currentScene==='smallDoor'&&id==='buttonJar'){
+
+    help('Tap Gill to give her the jar.');
+
+   }else if(currentScene==='hiddenCollection'&&id==='key'){
+
+    help('Tap the little cabinet.');
+
    }else{
+
     help(names[id]);
+
    }
   };
+
   $('inventory').appendChild(b);
+
  });
+
 }
 
-/* ENTRANCE AND PASSWORD */
+
+/* ENTRANCE */
 
 function entrance(){
+
  clearTimeout(phoneTimer);
  clearInterval(ringTimer);
+
+ stopBedroomMusic();
+
  knocks=0;
  busy=false;
  welcome=false;
  unlocked=false;
  ringing=false;
+
+ jarTaken=false;
+ miniGillHelped=false;
+ correspondenceUnlocked=false;
+
  $('inventory').hidden=true;
 
- show('entrance',
+ show(
+ 'entrance',
  backdrop()+door(210,45,180,285,'entranceDoor')+curtains(),
  'Knock three times.',
- 'Tap the pink door.');
+ 'Tap the pink door.'
+ );
 
  hot('entranceDoor',()=>{
+
   if(knocks>=3)return;
+
   knocks++;
+
   sound(75,.16,.14);
   noise(.08,.04);
+
   if(knocks===3){
+
    say('Password?');
+
    help('Enter the secret password.');
+
    $('passwordForm').hidden=false;
+
    $('password').disabled=false;
    $('password').readOnly=false;
    $('password').focus();
+
   }
  });
+
 }
 
+
 $('passwordForm').addEventListener('submit',async e=>{
+
  e.preventDefault();
+
  if(busy)return;
 
  if($('password').value.trim().toLowerCase()!=='thimble'){
+
   say('Nobody answers.');
+
   $('password').value='';
   $('password').focus();
+
   return;
  }
 
  busy=true;
+
  $('password').value='';
  $('passwordForm').hidden=true;
 
  $('music').volume=.25;
+ $('music').playbackRate=1;
+
  $('music').play().catch(()=>{});
 
  inventory=new Set(originals);
+
+ cabinetKeyCollected=false;
+ jarTaken=false;
+ miniGillHelped=false;
+ correspondenceUnlocked=false;
+
  selected=null;
  unlocked=false;
+
  absent=Math.random()<.25;
 
  if(absent){
+
   busy=false;
+
   room();
+
   say('Gill is not home.');
+
   schedulePhone();
+
   return;
+
  }
 
  welcome=true;
 
- show('welcome',
+ show(
+ 'welcome',
  backdrop()+`<g transform="translate(235 105)">${doll()}</g>`+curtains(),
- "Hi. I'm Gill.");
+ "Hi. I'm Gill."
+ );
 
  await wait(2600);
+
  say('I live here now.');
+
  await wait(2200);
+
  busy=false;
+
  refreshments();
+
 });
+
 
 /* FURNITURE */
 
 function cup(c='#d2c0a0',coffee='#3e2519'){
+
  return `
  <ellipse cx="50" cy="88" rx="48" ry="10" fill="${c}"/>
  <path d="M12 25H88L78 80H22Z" fill="${c}" stroke="#8b7860"/>
@@ -969,17 +1241,21 @@ function cup(c='#d2c0a0',coffee='#3e2519'){
 }
 
 function telephoneArt(){
+
  return `
  <path d="M20 45Q25 12 75 12Q125 12 130 45L118 70H32Z" fill="url(#black)"/>
  <circle cx="75" cy="44" r="20" fill="#8d8270"/>
  <circle cx="75" cy="44" r="12" fill="#27211c"/>
+
  ${Array.from({length:10},(_,i)=>`
  <circle cx="${75+16*Math.cos(i*.628)}" cy="${44+16*Math.sin(i*.628)}" r="3" fill="#25201b"/>`).join('')}
+
  <path d="M20 17Q75 -10 130 17L125 33L105 34L100 21H50L45 34H25Z" fill="url(#black)"/>
  `;
 }
 
 function bookArt(){
+
  return `
  <rect x="5" y="7" width="110" height="75" rx="3" fill="#c6b38b"/>
  <rect width="120" height="75" rx="4" fill="#692c37" stroke="#36161d" stroke-width="3"/>
@@ -991,6 +1267,7 @@ function bookArt(){
 }
 
 function crystalArt(){
+
  return `
  <ellipse cx="50" cy="85" rx="35" ry="9" fill="url(#gold)"/>
  <path d="M35 65H65L78 85H22Z" fill="url(#gold)"/>
@@ -1000,11 +1277,15 @@ function crystalArt(){
  `;
 }
 
+
 /* PARLOUR */
 
 function room(){
+
  welcome=false;
+
  $('inventory').hidden=false;
+
  drawInventory();
 
  show('room',backdrop()+`
@@ -1029,11 +1310,7 @@ function room(){
  <g transform="translate(319 80) scale(.17)">${butterfly('#ab8396','#79566d')}</g>
  </g>
 
- <g id="crystalDisplay">
- <rect x="365" y="78" width="68" height="8" fill="url(#wood)"/>
- <path d="M375 86V95M423 86V95" stroke="#513421" stroke-width="5"/>
- <g transform="translate(369 18) scale(.6)">${crystalArt()}</g>
- </g>
+ ${door(370,42,76,219,'bedroomDoor')}
 
  <g filter="url(#shadow)">
  <rect x="236" y="135" width="128" height="170" rx="35" fill="url(#velvet)" stroke="#96703c" stroke-width="4"/>
@@ -1042,6 +1319,7 @@ function room(){
  </g>
 
  ${absent?'':`
+
  <g id="gill" transform="translate(235 128)" filter="url(#shadow)">
  ${doll()}
  </g>`}
@@ -1069,7 +1347,8 @@ function room(){
 
  <g id="dumbwaiter" filter="url(#shadow)">
  <rect x="465" y="55" width="90" height="132" fill="url(#wood)" stroke="#322016" stroke-width="5"/>
- ${Array.from({length:12},(_,i)=>`<path d="M470 ${65+i*9}H550" stroke="#39251a" stroke-width="2"/>`).join('')}
+ ${Array.from({length:12},(_,i)=>`
+ <path d="M470 ${65+i*9}H550" stroke="#39251a" stroke-width="2"/>`).join('')}
  <rect x="490" y="165" width="40" height="6" rx="3" fill="url(#gold)"/>
  </g>
 
@@ -1080,6 +1359,7 @@ function room(){
  </g>
 
  ${door(470,305,40,70,'smallDoor')}
+
  ${door(520,285,35,92,'exit')}
 
  <g id="guestbook" filter="url(#shadow)">
@@ -1088,6 +1368,7 @@ function room(){
  </g>
 
  ${unlocked&&!absent?`
+
  <g id="cabinet" filter="url(#shadow)">
  <rect x="170" y="45" width="70" height="120" fill="url(#wood)" stroke="#a7814d" stroke-width="3"/>
  <rect x="179" y="55" width="52" height="90" fill="#322821"/>
@@ -1102,37 +1383,58 @@ function room(){
  hot('telephone',telephone);
  hot('dumbwaiter',dumbwaiter);
  hot('smallDoor',smallDoor);
+ hot('bedroomDoor',()=>bedroom(true));
  hot('guestbook',guestbook);
- hot('crystalDisplay',crystalBall);
  hot('cabinet',cabinet);
  hot('exit',leave);
 
  if(!absent){
+
   hot('refreshments',refreshments);
   hot('gill',fortune);
   hot('ceiling',()=>say('What are you looking at?'));
+
  }
 
  hot('musicBox',()=>{
-  if($('music').paused)$('music').play().catch(()=>{});
-  else $('music').pause();
+
+  if($('music').paused){
+
+   $('music').play().catch(()=>{});
+
+  }else{
+
+   $('music').pause();
+
+  }
  });
+
 }
+
 
 /* FORTUNES */
 
 function fortune(){
+
  let n;
+
  do{
+
   n=Math.floor(Math.random()*fortunes.length);
+
  }while(n===previousFortune);
+
  previousFortune=n;
+
  say(fortunes[n]);
+
 }
+
 
 /* CRYSTAL BALL */
 
 function crystalBall(){
+
  show('crystalBall',`
 
  <defs>
@@ -1147,6 +1449,7 @@ function crystalBall(){
  <path d="M130 300Q300 265 470 300L510 400H90Z" fill="url(#velvet)"/>
 
  <ellipse cx="300" cy="325" rx="105" ry="25" fill="url(#gold)"/>
+
  <path d="M220 270Q230 310 205 320H395Q370 310 380 270Z" fill="url(#gold)"/>
 
  <g id="fortuneSphere">
@@ -1178,21 +1481,27 @@ function crystalBall(){
  `,'','Touch the crystal ball.');
 
  hot('fortuneSphere',revealInitial);
+
 }
 
 async function revealInitial(){
+
  busy=true;
 
  const initials=['K','M','G','J','B'];
+
  let initial;
 
  do{
+
   initial=initials[Math.floor(Math.random()*initials.length)];
+
  }while(initial===previousInitial);
 
  previousInitial=initial;
 
  const letter=$('fortuneInitial');
+
  letter.classList.remove('reveal');
  letter.textContent='';
 
@@ -1200,22 +1509,28 @@ async function revealInitial(){
  help('');
 
  sound(220,1.5,.025);
+
  await wait(1500);
 
  letter.textContent=initial;
+
  letter.classList.add('reveal');
 
  await wait(3000);
 
  say('Someone with this initial will mean something to you.');
- help('Touch the crystal ball again or return to the parlour.');
+
+ help('Touch the crystal ball again or return to the wardrobe.');
 
  busy=false;
+
 }
+
 
 /* GUESTBOOK */
 
 function guestbook(){
+
  show('guestbook',`
 
  <rect width="600" height="400" fill="url(#wood)"/>
@@ -1230,8 +1545,11 @@ function guestbook(){
  <text x="180" y="120" text-anchor="middle" font-style="italic" font-size="25" fill="#604a35">Visitors</text>
 
  ${Array.from({length:8},(_,i)=>`
+
  <path d="M90 ${150+i*22}H275" stroke="#a99572" stroke-width=".7"/>
+
  <path d="M325 ${120+i*25}H510" stroke="#ae9b78" stroke-width=".7"/>
+
  `).join('')}
 
  <text x="420" y="155" text-anchor="middle" font-style="italic" font-size="17" fill="#725c42">Welcome.</text>
@@ -1243,41 +1561,58 @@ function guestbook(){
  $('guestForm').hidden=false;
 
  try{
+
   $('guestName').value=localStorage.getItem('residenceGuest')||'';
+
  }catch(e){
+
   $('guestName').value='';
+
  }
+
 }
 
+
 $('guestForm').addEventListener('submit',e=>{
+
  e.preventDefault();
+
  if(busy)return;
 
  const name=$('guestName').value.trim();
+
  if(!name)return;
 
  const firstName=name.toLowerCase().split(/\s+/)[0];
 
  try{
+
   localStorage.setItem('residenceGuest',name);
+
  }catch(e){}
 
  $('guestForm').hidden=true;
 
  if(firstName==='madeline'||firstName==='maddy'){
 
-  giftDrawer(['button','coin','key','bead'],
-  'Here are some trinkets from a crow.');
+  giftDrawer(
+   ['button','coin','key','bead'],
+   'Here are some trinkets from a crow.'
+  );
 
  }else if(firstName.startsWith('al')){
 
-  giftDrawer(['lipstick','dreamcatcher'],
-  'These are for you.');
+  giftDrawer(
+   ['lipstick','dreamcatcher'],
+   'These are for you.'
+  );
 
  }else if(firstName.startsWith('d')){
 
-  giftDrawer(['pen'],
-  'Because you like poetry.');
+  giftDrawer(
+   ['pen'],
+   'Because you like poetry.'
+  );
 
  }else if(firstName.startsWith('j')){
 
@@ -1290,25 +1625,34 @@ $('guestForm').addEventListener('submit',e=>{
  }else{
 
   say('How lovely of you to visit.');
+
   help('');
 
  }
+
 });
+
 
 /* SECRET GIFT DRAWER */
 
 async function giftDrawer(gifts,message){
+
  const remaining=gifts.filter(id=>!inventory.has(id));
 
  if(!remaining.length){
+
   say('Your gifts are already with you.');
+
   help('Tap the arrow to return.');
+
   return;
+
  }
 
  busy=true;
 
  const spacing=420/remaining.length;
+
  const size=Math.min(150,spacing-15);
 
  show('giftDrawer',`
@@ -1320,7 +1664,9 @@ async function giftDrawer(gifts,message){
  </defs>
 
  <rect width="600" height="400" fill="#251a14"/>
+
  <rect x="45" y="35" width="510" height="330" rx="5" fill="url(#wood)" stroke="#9c7443" stroke-width="6"/>
+
  <rect x="70" y="65" width="460" height="270" fill="#140c0b"/>
 
  <g clip-path="url(#drawerClip)">
@@ -1328,18 +1674,29 @@ async function giftDrawer(gifts,message){
  <rect x="80" y="75" width="440" height="250" fill="url(#velvet)"/>
 
  ${remaining.map((id,i)=>`
+
  <g id="gift-${id}" filter="url(#shadow)">
+
  <svg x="${90+i*spacing+(spacing-size)/2}" y="${200-size/2}" width="${size}" height="${size}" viewBox="0 0 100 100">
+
  ${art(id)}
+
  </svg>
+
  </g>
+
  `).join('')}
 
  <g id="drawerFront" class="drawerFront">
+
  <rect x="70" y="65" width="460" height="270" fill="url(#wood)" stroke="#50351f" stroke-width="6"/>
+
  <rect x="90" y="85" width="420" height="230" fill="none" stroke="#987043" stroke-width="4"/>
+
  <ellipse cx="300" cy="195" rx="35" ry="15" fill="url(#gold)"/>
+
  <path d="M275 195Q300 240 325 195" stroke="#c6a269" stroke-width="7" fill="none"/>
+
  </g>
 
  </g>
@@ -1349,35 +1706,56 @@ async function giftDrawer(gifts,message){
  $('back').hidden=true;
 
  await wait(400);
+
  noise(1.4,.025);
+
  $('drawerFront').classList.add('drawerOpen');
 
  await wait(1900);
 
  $('drawerFront').remove();
+
  say(message);
+
  help('Tap each gift to collect it.');
 
  busy=false;
+
  $('back').hidden=false;
 
  let count=remaining.length;
 
  remaining.forEach(id=>{
+
   hot('gift-'+id,()=>{
+
    inventory.add(id);
+
    $('gift-'+id).remove();
+
    drawInventory();
+
    sound(650,.15,.025);
+
    count--;
-   help(count===0?'Your gifts are in your inventory.':'Tap the remaining gifts to collect them.');
+
+   help(
+    count===0
+    ?'Your gifts are in your inventory.'
+    :'Tap the remaining gifts to collect them.'
+   );
+
   });
+
  });
+
 }
+
 
 /* REFRESHMENTS */
 
 function refreshments(){
+
  if(absent||busy)return;
 
  $('inventory').hidden=true;
@@ -1385,51 +1763,75 @@ function refreshments(){
  show('refreshments',`
 
  <rect width="600" height="400" fill="#35231c"/>
+
  <ellipse cx="300" cy="325" rx="290" ry="52" fill="url(#gold)"/>
+
  <ellipse cx="300" cy="325" rx="273" ry="39" fill="#675136" stroke="#c1a269" stroke-width="3"/>
 
  <g id="coffee">
+
  <g transform="translate(30 215)">${cup()}</g>
+
  <g class="steam" stroke="#e0d2bb" fill="none">
+
  <path d="M68 220Q54 195 70 174"/>
+
  <path d="M88 220Q104 195 87 170"/>
+
  </g>
+
  </g>
 
  <g id="cappuccino">
+
  <g transform="translate(180 215)">${cup('#b7c0ad','#d5b88d')}</g>
+
  <path d="M205 240Q216 221 230 235Q244 221 255 240Q230 258 205 240Z" fill="#f1e3cb"/>
+
  </g>
 
  <g id="energy">
+
  <rect x="340" y="120" width="61" height="185" rx="8" fill="#71838a"/>
+
  <ellipse cx="370" cy="120" rx="30" ry="8" fill="#b5b7b0"/>
+
  <path d="M340 180H401V220H340Z" fill="#9e4e48"/>
+
  <path d="M374 150L351 195H370L360 244L389 190H371Z" fill="#d7c8a9"/>
+
  <path d="M349 135V290" stroke="#d8d9ce" opacity=".3" stroke-width="4"/>
+
  </g>
 
  <g id="cola">
+
  <path d="M455 135H540L529 303H466Z" fill="#b4b8a7" fill-opacity=".15" stroke="#c6bda5" stroke-width="2"/>
+
  <path d="M460 173H535L526 299H469Z" fill="#4b2115"/>
+
  <ellipse cx="497" cy="173" rx="37" ry="9" fill="#794229"/>
+
  <g fill="#d7c9aa" fill-opacity=".45">
+
  <rect x="470" y="155" width="23" height="25" rx="4" transform="rotate(-15 481 167)"/>
+
  <rect x="501" y="160" width="24" height="24" rx="4" transform="rotate(20 513 172)"/>
- </g>
- <path d="M469 147L477 290" stroke="#e4dcc7" stroke-width="4" opacity=".3"/>
- <g fill="#c79861">
- <circle cx="483" cy="240" r="2"/>
- <circle cx="510" cy="220" r="2.5"/>
- <circle cx="495" cy="265" r="2"/>
- </g>
+
  </g>
 
- <g fill="#d2b78c" font-size="11" text-anchor="middle">
- <text x="80" y="370">Black coffee</text>
- <text x="230" y="370">Cappuccino</text>
- <text x="370" y="370">Energy drink</text>
- <text x="497" y="370">Cola</text>
+ <path d="M469 147L477 290" stroke="#e4dcc7" stroke-width="4" opacity=".3"/>
+
+ <g fill="#c79861">
+
+ <circle cx="483" cy="240" r="2"/>
+
+ <circle cx="510" cy="220" r="2.5"/>
+
+ <circle cx="495" cy="265" r="2"/>
+
+ </g>
+
  </g>
 
  `,'Would you like something to drink?','Choose a drink.');
@@ -1437,20 +1839,35 @@ function refreshments(){
  $('decline').hidden=false;
 
  ['coffee','cappuccino','energy','cola'].forEach(id=>{
+
   hot(id,()=>prepareDrink(id));
+
  });
+
 }
 
+
 async function prepareDrink(drink){
+
  busy=true;
 
  const cold=drink==='cola'||drink==='energy';
 
- const colour=drink==='cola'?'#4b2115':drink==='energy'?'#b69b4a':drink==='cappuccino'?'#b58c65':'#302016';
+ const colour=
+ drink==='cola'?'#4b2115':
+ drink==='energy'?'#b69b4a':
+ drink==='cappuccino'?'#b58c65':
+ '#302016';
 
- const label=drink==='cola'?'Cola':drink==='energy'?'Energy':'Coffee';
+ const label=
+ drink==='cola'?'Cola':
+ drink==='energy'?'Energy':
+ 'Coffee';
 
- const vessel=cold?'M215 155H385L365 350H235Z':'M215 195H385L365 330H235Z';
+ const vessel=
+ cold
+ ?'M215 155H385L365 350H235Z'
+ :'M215 195H385L365 330H235Z';
 
  show('preparing',`
 
@@ -1465,14 +1882,21 @@ async function prepareDrink(drink){
  <ellipse cx="300" cy="355" rx="125" ry="18" fill="#100907" opacity=".6"/>
 
  <g transform="rotate(125 145 90)">
+
  <path d="M110 0H180V75Q180 90 205 120L205 200Q145 220 85 200V120Q110 90 110 75Z" fill="${cold?'#49261a':'#a5a092'}" stroke="#a47d54" stroke-width="3"/>
+
  <rect x="85" y="125" width="120" height="60" fill="#923b32"/>
+
  <text x="145" y="160" font-size="23" text-anchor="middle" font-style="italic" fill="#e2c9a3">${label}</text>
+
  </g>
 
  ${cold?'':`
+
  <ellipse cx="300" cy="345" rx="120" ry="15" fill="#c2b197"/>
+
  <path d="M385 210Q445 195 425 260L375 280" stroke="#c2b197" stroke-width="15" fill="none"/>
+
  `}
 
  <path d="${vessel}" fill="${cold?'#aab2a2':'#c2b197'}" fill-opacity="${cold?'.13':'1'}" stroke="#c7bea7" stroke-width="3"/>
@@ -1482,14 +1906,21 @@ async function prepareDrink(drink){
  <rect class="liquid" x="210" y="210" width="180" height="140" fill="${colour}"/>
 
  ${cold?`
+
  <g fill="#d6d5bd" fill-opacity=".35">
+
  <rect x="245" y="225" width="49" height="50" rx="7" transform="rotate(-15 270 250)"/>
+
  <rect x="303" y="240" width="46" height="47" rx="6" transform="rotate(17 326 263)"/>
+
  </g>
 
  ${Array.from({length:22},(_,i)=>`
+
  <circle class="bubble" cx="${240+(i*17)%120}" cy="${240+(i*23)%100}" r="${1+i%3}" fill="#d6ad72" style="animation-delay:${i*.12}s"/>
+
  `).join('')}
+
  `:''}
 
  </g>
@@ -1499,15 +1930,23 @@ async function prepareDrink(drink){
  <ellipse cx="300" cy="${cold?155:195}" rx="85" ry="12" fill="none" stroke="#d0c8b1" stroke-width="3"/>
 
  ${drink==='cappuccino'?`
+
  <ellipse cx="300" cy="210" rx="75" ry="10" fill="#e2cfac"/>
+
  `:''}
 
  ${cold?`
+
  <path d="M227 167L245 335" stroke="#e5dfcc" stroke-width="6" opacity=".3"/>
+
  `:`
+
  <g class="steam" stroke="#e2d4bd" fill="none">
+
  <path d="M280 190Q260 165 280 140 M320 190Q340 165 320 140"/>
+
  </g>
+
  `}
 
  `);
@@ -1519,42 +1958,68 @@ async function prepareDrink(drink){
  await wait(3100);
 
  unlocked=true;
+
  busy=false;
 
  say('There you go.');
 
  if(welcome){
+
   $('enter').hidden=false;
+
   help('Your drink is ready. Enter the parlour.');
+
  }else{
+
   $('back').hidden=false;
+
   help('Tap the arrow to return.');
+
  }
+
 }
 
+
 $('decline').onclick=()=>{
+
  if(busy)return;
+
  const firstVisit=welcome;
+
  room();
+
  say('Make yourself at home.');
+
  if(firstVisit)schedulePhone();
+
 };
 
+
 $('enter').onclick=()=>{
+
  if(busy)return;
+
  room();
+
  say('Make yourself at home.');
+
  schedulePhone();
+
 };
+
 
 /* BUTTERFLY DISPLAY */
 
 function butterflyFrame(){
+
  show('butterflies',`
 
  <rect width="600" height="400" fill="#30211b"/>
+
  <rect x="80" y="20" width="440" height="360" fill="url(#gold)" stroke="#9d7844" stroke-width="8"/>
+
  <rect x="100" y="40" width="400" height="320" fill="#b49b70" stroke="#6e4a2b" stroke-width="5"/>
+
  <rect x="115" y="55" width="370" height="290" fill="#c0ab84"/>
 
  <g id="maddy" transform="translate(300 120) scale(1.3)">${butterfly('#577e9c','#314e79')}</g>
@@ -1570,31 +2035,52 @@ function butterflyFrame(){
  hot('maddy',()=>say('Maddy.'));
  hot('davi',()=>say('Davi.'));
  hot('alicia',()=>say('Alicia.'));
+
 }
 
-/* WARDROBE AND EGG */
+
+/* WARDROBE */
 
 async function wardrobe(){
+
  busy=true;
 
  show('wardrobe',`
 
  <rect width="600" height="400" fill="#302019"/>
+
  <rect x="130" y="20" width="340" height="360" fill="url(#wood)"/>
+
  <rect x="150" y="40" width="300" height="320" fill="#15100c"/>
 
  <ellipse cx="300" cy="250" rx="140" ry="120" fill="url(#light)"/>
+
  <ellipse cx="300" cy="290" rx="110" ry="35" fill="url(#velvet)"/>
- <ellipse cx="300" cy="240" rx="35" ry="50" fill="url(#egg)"/>
+
+ <g id="wardrobeCrystal" filter="url(#shadow)">
+
+ <g transform="translate(225 155) scale(1.5)">
+
+ ${crystalArt()}
+
+ </g>
+
+ </g>
 
  <g id="leftDoor" class="leftDoor">
+
  <rect x="130" y="20" width="170" height="360" fill="url(#wood)" stroke="#342116" stroke-width="5"/>
+
  <circle cx="280" cy="200" r="6" fill="url(#gold)"/>
+
  </g>
 
  <g id="rightDoor" class="rightDoor">
+
  <rect x="300" y="20" width="170" height="360" fill="url(#wood)" stroke="#342116" stroke-width="5"/>
+
  <circle cx="320" cy="200" r="6" fill="url(#gold)"/>
+
  </g>
 
  `);
@@ -1604,68 +2090,1371 @@ async function wardrobe(){
  sound(95,.4,.025);
 
  $('leftDoor').classList.add('wardrobeOpen');
+
  $('rightDoor').classList.add('wardrobeOpen');
 
  await wait(1400);
 
- say('I wear a fragile shell, yet carry life within. Once broken, I cannot be made whole again. What am I?');
+ say('');
 
- help('');
+ help('Touch the crystal ball.');
+
  busy=false;
+
+ hot('wardrobeCrystal',crystalBall);
+
 }
+
 
 /* CABINET */
 
 function cabinet(){
+
  if(!unlocked||absent)return;
 
  show('cabinet',`
 
  <rect width="600" height="400" fill="#302019"/>
+
  <rect x="50" y="25" width="500" height="350" fill="url(#wood)" stroke="#b28a4e" stroke-width="6"/>
+
  <rect x="70" y="45" width="460" height="310" fill="#211915"/>
+
+ <ellipse cx="300" cy="190" rx="230" ry="180" fill="url(#light)" opacity=".25"/>
+
  <path d="M70 200H530" stroke="#a17a48" stroke-width="8"/>
 
- <g id="earring">
- <circle cx="185" cy="120" r="25" stroke="url(#gold)" stroke-width="7" fill="none"/>
- <ellipse cx="185" cy="153" rx="10" ry="15" fill="#c4bba6"/>
+ <g id="tooth" filter="url(#shadow)">
+
+ <ellipse cx="300" cy="181" rx="42" ry="8" fill="#100906" opacity=".5"/>
+
+ <path d="M270 80Q300 60 330 80Q345 100 326 132L318 168L300 137L285 168L276 130Q255 100 270 80Z" fill="url(#ivory)"/>
+
  </g>
 
- <g id="tooth">
- <path d="M365 80Q395 60 425 80Q440 100 421 132L413 168L395 137L380 168L371 130Q350 100 365 80Z" fill="url(#egg)"/>
+ <g id="cabinetPendulum" filter="url(#shadow)">
+
+ <ellipse cx="190" cy="332" rx="76" ry="12" fill="#100906"/>
+
+ <ellipse cx="190" cy="324" rx="72" ry="12" fill="#c5b18a" stroke="#80633b" stroke-width="2"/>
+
+ <text x="151" y="326" font-size="11" fill="#705332" text-anchor="middle">YES</text>
+
+ <text x="215" y="326" font-size="11" fill="#705332" text-anchor="middle">NO</text>
+
+ <ellipse cx="250" cy="320" rx="19" ry="7" fill="url(#gold)"/>
+
+ <path d="M250 320V231Q250 219 237 219H190" stroke="url(#gold)" stroke-width="6" fill="none"/>
+
+ <path d="M190 219V278" stroke="#c9ad77" stroke-width="1.5"/>
+
+ <path d="M190 274L202 290L190 312L178 290Z" fill="#bdb5a5" stroke="#806e55"/>
+
+ <path d="M190 274V312L202 290Z" fill="#e6dac3" opacity=".7"/>
+
  </g>
 
- <g id="hotelKey">
- <circle cx="150" cy="270" r="22" fill="none" stroke="url(#gold)" stroke-width="9"/>
- <path d="M170 270H245V290H230V280H210V290H195V270" fill="url(#gold)"/>
+ ${cabinetKeyCollected?'':`
+
+ <g id="cabinetKeyObject" filter="url(#shadow)">
+
+ <ellipse cx="405" cy="330" rx="58" ry="9" fill="#100906" opacity=".5"/>
+
+ <svg x="345" y="228" width="120" height="120" viewBox="0 0 100 100">
+
+ ${art('cabinetKey')}
+
+ </svg>
+
  </g>
 
- <g id="cabinetDoll" transform="translate(350 235) scale(.48)">${doll()}</g>
+ `}
 
  `,'','Tap an object to examine it.');
 
- hot('earring',()=>say('I still have the other one. Somewhere.'));
  hot('tooth',()=>say("It's mine."));
- hot('hotelKey',()=>say("I don't think the hotel exists anymore."));
- hot('cabinetDoll',()=>say('She loves her dolls.'));
+
+ hot('cabinetPendulum',pendulum);
+
+ hot('cabinetKeyObject',()=>{
+
+  cabinetKeyCollected=true;
+
+  inventory.add('cabinetKey');
+
+  $('cabinetKeyObject')?.remove();
+
+  drawInventory();
+
+  sound(650,.2,.025);
+
+  say('');
+
+  help('The key has been added to your inventory.');
+
+ });
+
 }
 
-/* TINY DOOR */
+
+/* MINIATURE GILL */
 
 function smallDoor(){
+
  show('smallDoor',backdrop()+`
 
- <rect x="180" y="65" width="240" height="290" rx="100" fill="#0b0806"/>
- <g transform="translate(255 155) scale(.7)">${doll()}</g>
- <path d="M180 65L95 100V350L180 355Z" fill="url(#pink)" stroke="#6e444d" stroke-width="5"/>
+ <rect x="150" y="45" width="300" height="315" rx="100" fill="#0b0806"/>
 
- `,"Hello. I'm also Gill.",'Tap the arrow to return.');
+ <ellipse cx="300" cy="280" rx="145" ry="130" fill="url(#light)" opacity=".45"/>
+
+ ${miniGillHelped?`
+
+ <g id="collectionDoor">
+
+ <rect x="355" y="142" width="85" height="178" rx="40" fill="url(#gold)"/>
+
+ <rect x="362" y="150" width="71" height="165" rx="34" fill="#100a08"/>
+
+ <ellipse cx="398" cy="225" rx="35" ry="90" fill="url(#light)"/>
+
+ <path d="M362 150L337 167V315L362 315Z" fill="url(#wood)" stroke="#705133" stroke-width="2"/>
+
+ <circle cx="343" cy="242" r="3" fill="#c6a269"/>
+
+ </g>
+
+ `:''}
+
+ <g id="miniGill" transform="translate(235 115) scale(.95)" filter="url(#shadow)">
+
+ ${doll(miniGillHelped?'button':'missing')}
+
+ </g>
+
+ <path d="M150 45L70 95V350L150 360Z" fill="url(#pink)" stroke="#6e444d" stroke-width="5"/>
+
+ <circle cx="91" cy="230" r="5" fill="url(#gold)"/>
+
+ `,
+
+ miniGillHelped?'':"Hello. I'm also Gill.",
+
+ miniGillHelped
+ ?'Enter the little doorway.'
+ :'Tap Gill to speak to her.'
+
+ );
+
+ hot('miniGill',giveJarToGill);
+
+ hot('collectionDoor',hiddenCollection);
+
 }
+
+
+async function giveJarToGill(){
+
+ if(miniGillHelped){
+
+  say('Thanks for helping me.');
+
+  return;
+
+ }
+
+ if(selected!=='buttonJar'||!inventory.has('buttonJar')){
+
+  say('');
+
+  return;
+
+ }
+
+ busy=true;
+
+ inventory.delete('buttonJar');
+
+ selected=null;
+
+ drawInventory();
+
+ noise(.7,.015);
+
+ await wait(700);
+
+ miniGillHelped=true;
+
+ smallDoor();
+
+ say('Thanks for helping me.');
+
+ help('');
+
+ sound(520,.7,.02);
+
+ await wait(1600);
+
+ help('A little doorway has opened.');
+
+ busy=false;
+
+}
+
+
+/* WHITE HOTEL SLIPPERS */
+
+function hotelSlipper(){
+
+ return `
+
+ <!-- GROUND SHADOW -->
+
+ <ellipse cx="30" cy="32" rx="30" ry="9" fill="#100906" opacity=".55"/>
+
+ <!-- FLAT SOLE -->
+
+ <path d="M3 15Q4 5 16 4L43 5Q58 4 61 17Q65 29 51 34L18 31Q3 31 3 15Z"
+
+ fill="#aaa69d" stroke="#80796e" stroke-width="1.4"/>
+
+ <!-- FOOTBED -->
+
+ <path d="M3 13Q4 3 16 2L43 3Q58 2 61 15Q65 25 51 31L18 28Q3 28 3 13Z"
+
+ fill="#e5e2d9" stroke="#c0bbaf"/>
+
+ <!-- CLOSED FABRIC TOE -->
+
+ <path d="M30 3L43 3Q58 2 61 15Q65 25 51 31L30 28Q36 16 30 3Z"
+
+ fill="#f5f2e8" stroke="#d4d0c5"/>
+
+ <!-- OPEN HEEL -->
+
+ <path d="M29 5Q35 16 29 26L17 25Q8 25 7 15Q6 7 17 6Z"
+
+ fill="#cfcbbf"/>
+
+ <!-- WHITE HEM -->
+
+ <path d="M30 4Q36 16 30 28" stroke="#fffdf4" stroke-width="3.5" fill="none"/>
+
+ <path d="M9 7Q4 17 10 23Q16 29 29 27" stroke="#f4f1e8" stroke-width="1.6" fill="none"/>
+
+ <!-- TERRY CLOTH -->
+
+ ${Array.from({length:18},(_,i)=>`
+
+ <path d="M${37+i%5*4} ${7+Math.floor(i/5)*6}l2 1"
+
+ stroke="#c5c1b7" stroke-width=".65" opacity=".45"/>
+
+ `).join('')}
+
+ `;
+
+}
+
+
+/* JAR OF BUTTONS AND PEARLS */
+
+function buttonJar(useGradient=true){
+
+ const colours=[
+ '#8b7352','#b9a798','#647b80','#933f48',
+ '#c7b78a','#727155','#c4bfc1','#383738'
+ ];
+
+ return `
+
+ <ellipse cx="300" cy="344" rx="83" ry="12" fill="#100906" opacity=".7"/>
+
+ <path d="M249 197Q226 210 226 235V319Q226 337 245 339H355Q374 337 374 319V235Q374 210 351 197Z"
+
+ fill="#9caba2" fill-opacity=".18" stroke="#b4c1b6" stroke-width="2"/>
+
+ ${Array.from({length:32},(_,i)=>{
+
+  const x=246+(i*37)%108;
+  const y=256+(i*19)%68;
+  const r=5+i%8;
+
+  return `
+
+  <g transform="translate(${x} ${y}) rotate(${i*31})">
+
+  <circle r="${r}" fill="${colours[i%colours.length]}" stroke="#4b3c30" stroke-width="1"/>
+
+  <circle r="${r*.72}" fill="none" stroke="#d4c6a4" opacity=".55"/>
+
+  <g fill="#31241e">
+  <circle cx="-2" cy="-2" r="1.2"/>
+  <circle cx="2" cy="-2" r="1.2"/>
+  <circle cx="-2" cy="2" r="1.2"/>
+  <circle cx="2" cy="2" r="1.2"/>
+  </g>
+
+  </g>`;
+
+ }).join('')}
+
+ ${Array.from({length:26},(_,i)=>{
+
+  const x=246+(i*29)%108;
+  const y=245+(i*17)%79;
+  const r=3+i%4;
+
+  return `
+
+  <circle cx="${x}" cy="${y}" r="${r}" fill="#d9cbb1" stroke="#9b907b" stroke-width=".5"/>
+
+  <circle cx="${x-1.5}" cy="${y-1.5}" r="${r*.35}" fill="#fff5dc" opacity=".9"/>
+
+  `;
+
+ }).join('')}
+
+ <path d="M239 233Q234 260 240 310" stroke="#e2e6d8" stroke-width="6" opacity=".3" fill="none"/>
+
+ <path d="M360 235V312" stroke="#d3d9cd" stroke-width="3" opacity=".25"/>
+
+ <ellipse cx="300" cy="328" rx="65" ry="10" fill="none" stroke="#bac6ba" opacity=".45"/>
+
+ <rect x="241" y="185" width="118" height="25" rx="5" fill="${useGradient?'url(#gold)':'#ad8b51'}" stroke="#725433" stroke-width="2"/>
+
+ <ellipse cx="300" cy="186" rx="59" ry="9" fill="#b69a65" stroke="#79603c"/>
+
+ ${Array.from({length:18},(_,i)=>`
+
+ <path d="M${246+i*6} 191V206" stroke="#6f5436" opacity=".6"/>
+
+ `).join('')}
+
+ `;
+}
+
+
+/* BEDROOM */
+
+function bedroom(newVisit=true){
+
+ if(newVisit){
+
+  pillowLifted=false;
+
+  jarRevealed=false;
+
+  thirdSlipper=Math.random()<.25;
+
+ }
+
+ show('bedroom',`
+
+ ${backdrop()}
+
+ <!-- WINDOW -->
+
+ <g filter="url(#shadow)">
+
+ <rect x="374" y="35" width="138" height="155" fill="url(#wood)" stroke="#35241a" stroke-width="5"/>
+
+ <rect x="384" y="45" width="118" height="135" fill="url(#bedroomWindow)"/>
+
+ <circle cx="472" cy="76" r="23" fill="#c8c8ba" opacity=".65"/>
+
+ <path d="M443 45V180M384 112H502" stroke="#624b35" stroke-width="5"/>
+
+ <path d="M368 30H410Q380 95 390 195H367Z" fill="url(#velvet)"/>
+
+ <path d="M475 30H518V195H496Q510 95 475 30Z" fill="url(#velvet)"/>
+
+ </g>
+
+ <ellipse cx="263" cy="342" rx="190" ry="36" fill="#100906" opacity=".7"/>
+
+ <!-- BEDSIDE TABLE -->
+
+ <g filter="url(#shadow)">
+
+ <rect x="452" y="237" width="89" height="71" fill="url(#wood)" stroke="#382417" stroke-width="3"/>
+
+ <rect x="460" y="246" width="73" height="48" fill="none" stroke="#a68150" stroke-width="2"/>
+
+ <circle cx="497" cy="271" r="4" fill="url(#gold)"/>
+
+ <path d="M462 308V339M531 308V339" stroke="#513421" stroke-width="8"/>
+
+ <path d="M485 199H511L507 233H489Z" fill="#b4c1b9" fill-opacity=".15" stroke="#b9b9aa"/>
+
+ <path d="M488 213H508L506 231H490Z" fill="#b5c1be" opacity=".3"/>
+
+ <ellipse cx="498" cy="199" rx="13" ry="4" fill="none" stroke="#b9b9aa"/>
+
+ </g>
+
+ <!-- HEADBOARD -->
+
+ <g filter="url(#shadow)">
+
+ <path d="M128 231V103Q128 67 168 67H293Q333 67 333 103V231Z" fill="url(#wood)" stroke="#382417" stroke-width="5"/>
+
+ <path d="M145 217V110Q145 88 170 88H290Q315 88 315 110V217Z" fill="url(#velvet)" stroke="#9c7547" stroke-width="3"/>
+
+ <path d="M170 95V198M200 90V198M230 90V198M260 90V198M290 95V198" stroke="#c68c89" opacity=".12" stroke-width="2"/>
+
+ <circle cx="128" cy="78" r="9" fill="url(#gold)"/>
+
+ <circle cx="333" cy="78" r="9" fill="url(#gold)"/>
+
+ </g>
+
+ <!-- DARKNESS BENEATH THE BED -->
+
+ <rect x="108" y="294" width="290" height="57" rx="5" fill="#100b08"/>
+
+ <!-- THIRD SLIPPER -->
+
+ ${thirdSlipper?`
+
+ <g transform="translate(145 320) rotate(6) scale(.7 .55)" opacity=".8">
+
+ ${hotelSlipper()}
+
+ </g>
+
+ `:''}
+
+ <!-- BED -->
+
+ <g id="bed" filter="url(#shadow)">
+
+ <path d="M140 163H320L403 275H91Z" fill="url(#bedLinen)" stroke="#8a7c63" stroke-width="2"/>
+
+ <path d="M133 205Q230 190 348 205L403 276Q245 291 91 276Z" fill="url(#bedBlanket)" stroke="#69544c" stroke-width="2"/>
+
+ <path d="M133 205Q230 190 348 205L359 222Q234 208 121 222Z" fill="#d7cbb3"/>
+
+ <path d="M116 230Q245 220 363 232M108 250Q245 241 381 253M100 267Q245 259 395 269" fill="none" stroke="#d3b5a1" opacity=".25" stroke-width="2"/>
+
+ <path d="M91 276Q245 290 403 276V303Q245 319 91 303Z" fill="url(#bedBlanket)"/>
+
+ <rect x="91" y="303" width="312" height="15" fill="url(#wood)" stroke="#352218" stroke-width="2"/>
+
+ <path d="M100 315V351M392 315V351" stroke="#4e3220" stroke-width="12"/>
+
+ <circle cx="100" cy="351" r="5" fill="url(#gold)"/>
+
+ <circle cx="392" cy="351" r="5" fill="url(#gold)"/>
+
+ </g>
+
+ <!-- HIDDEN JAR -->
+
+ ${jarTaken?'':`
+
+ <g id="hiddenButtonJar"
+ transform="translate(190 259) scale(.28)"
+ style="display:${jarRevealed?'inline':'none'}">
+
+ ${buttonJar()}
+
+ </g>
+
+ `}
+
+ <!-- ENVELOPE UNDER PILLOW -->
+
+ <g id="hiddenEnvelope"
+ style="display:${pillowLifted?'inline':'none'}"
+ transform="rotate(-8 230 183)">
+
+ <rect x="181" y="158" width="101" height="53" rx="2" fill="#d3c3a4" stroke="#947a55"/>
+
+ <path d="M181 158L231 187L282 158M181 211L217 178M282 211L246 178" stroke="#a58b65" stroke-width="1" fill="none"/>
+
+ <circle cx="231" cy="187" r="6" fill="#893e43"/>
+
+ </g>
+
+ <!-- PILLOW -->
+
+ <g id="pillow" class="${pillowLifted?'lifted':''}">
+
+ <path d="M166 142Q151 155 159 178Q230 189 302 178Q310 155 295 142Q230 134 166 142Z" fill="url(#bedLinen)" stroke="#a79a80" stroke-width="1.5"/>
+
+ <path d="M172 148Q230 142 289 148L292 171Q230 179 168 171Z" fill="none" stroke="#f2e7cf" stroke-width="1" opacity=".7"/>
+
+ <path d="M167 150L178 156M295 150L285 156" stroke="#92856f" opacity=".6"/>
+
+ </g>
+
+ <!-- WHITE HOTEL SLIPPERS FLAT ON FLOOR -->
+
+ <g transform="translate(424 345) rotate(-18) scale(.95 .65)">
+
+ ${hotelSlipper()}
+
+ </g>
+
+ <g transform="translate(455 366) rotate(-18) scale(.95 .65)">
+
+ ${hotelSlipper()}
+
+ </g>
+
+ <ellipse cx="477" cy="170" rx="180" ry="170" fill="url(#light)" opacity=".4" pointer-events="none"/>
+
+ `,'','Tap the bed or pillow to look closer.');
+
+ hot('pillow',liftPillow);
+
+ hot('bed',lookUnderBed);
+
+ hot('hiddenEnvelope',openBedroomEnvelope);
+
+ hot('hiddenButtonJar',examineButtonJar);
+
+ if(newVisit)startBedroomMusic();
+
+}
+
+
+/* LIFT PILLOW */
+
+async function liftPillow(){
+
+ if(pillowLifted)return;
+
+ busy=true;
+
+ pillowLifted=true;
+
+ say('');
+ help('');
+
+ $('hiddenEnvelope').style.display='inline';
+
+ $('pillow').classList.add('lifted');
+
+ noise(.8,.012);
+
+ await wait(1200);
+
+ busy=false;
+
+ help('There is an envelope beneath the pillow.');
+
+}
+
+
+/* BEDROOM ENVELOPE */
+
+async function openBedroomEnvelope(){
+
+ if(!pillowLifted)return;
+
+ busy=true;
+
+ show('bedroomEnvelope',`
+
+ <rect width="600" height="400" fill="url(#wood)"/>
+
+ <ellipse cx="300" cy="345" rx="220" ry="26" fill="#100906" opacity=".6"/>
+
+ <path d="M125 180L300 65L475 180Z" fill="#b6a17d" stroke="#816c4f" stroke-width="2"/>
+
+ <rect x="125" y="180" width="350" height="165" fill="#c7b38e" stroke="#947a55" stroke-width="2"/>
+
+ <g class="reveal">
+
+ <rect x="151" y="65" width="298" height="220" fill="#dbccab" stroke="#ad9872" filter="url(#shadow)"/>
+
+ <rect x="162" y="76" width="276" height="198" fill="none" stroke="#c2af89" opacity=".5"/>
+
+ <text x="300" y="160" text-anchor="middle" font-family="Georgia" font-style="italic" font-size="23" fill="#584435">thank you for finding me</text>
+
+ </g>
+
+ <path d="M125 180L300 278L475 180V345H125Z" fill="#cbb895" stroke="#947a55" stroke-width="2"/>
+
+ <path d="M125 345L247 248M475 345L353 248" stroke="#ad9671" fill="none"/>
+
+ `);
+
+ $('back').hidden=true;
+
+ noise(.7,.015);
+
+ await wait(3000);
+
+ busy=false;
+
+ $('back').hidden=false;
+
+ help('Tap the arrow to return.');
+
+}
+
+
+/* UNDER THE BED */
+
+async function lookUnderBed(){
+
+ if(jarTaken){
+
+  say('');
+
+  help('');
+
+  return;
+
+ }
+
+ if(jarRevealed){
+
+  examineButtonJar();
+
+  return;
+
+ }
+
+ busy=true;
+
+ say('');
+ help('');
+
+ await wait(400);
+
+ jarRevealed=true;
+
+ const jar=$('hiddenButtonJar');
+
+ if(jar){
+
+  jar.style.display='inline';
+
+  jar.classList.add('reveal');
+
+ }
+
+ noise(.6,.015);
+
+ await wait(1200);
+
+ busy=false;
+
+ help('There is a glass jar beneath the bed.');
+
+}
+
+
+/* COLLECT THE JAR */
+
+function examineButtonJar(){
+
+ if(jarTaken)return;
+
+ show('bedroomJar',`
+
+ <rect width="600" height="400" fill="#211713"/>
+
+ <rect y="260" width="600" height="140" fill="url(#wood)"/>
+
+ <ellipse cx="300" cy="240" rx="220" ry="160" fill="url(#light)" opacity=".65"/>
+
+ <g id="collectButtonJar" transform="translate(-210 -270) scale(1.7)" filter="url(#shadow)">
+
+ ${buttonJar()}
+
+ </g>
+
+ `,'','Tap the jar to collect it.');
+
+ hot('collectButtonJar',()=>{
+
+  jarTaken=true;
+
+  inventory.add('buttonJar');
+
+  selected=null;
+
+  drawInventory();
+
+  sound(650,.2,.025);
+
+  bedroom(false);
+
+  help('The jar has been added to your inventory.');
+
+ });
+
+}
+
+
+/* TREE SHAPED RUBBER STAMPS */
+
+function treeStampArt(){
+
+ return `
+
+ ${[0,1,2].map((i)=>`
+
+ <g transform="translate(${10+i*27} ${12+i%2*12})">
+
+ <rect x="0" y="39" width="25" height="15" rx="2" fill="#9c7044" stroke="#594027"/>
+
+ <rect x="1" y="51" width="23" height="5" fill="#9d5556"/>
+
+ <path d="M12 1L1 19H7L-2 33H9V40H16V33H28L18 19H24Z"
+
+ fill="#a47d4d" stroke="#674a30" stroke-width="1.5"/>
+
+ <path d="M12 5L12 36" stroke="#d3ac72" opacity=".45"/>
+
+ </g>
+
+ `).join('')}
+
+ `;
+
+}
+
+
+/* RED FABRIC */
+
+function redFabricArt(){
+
+ return `
+
+ <ellipse cx="50" cy="88" rx="43" ry="8" fill="#16090b" opacity=".5"/>
+
+ <path d="M10 27Q34 10 55 23Q77 13 87 34L95 75Q71 84 52 71Q30 88 5 72Z"
+
+ fill="url(#velvet)" stroke="#4b1722"/>
+
+ <path d="M18 30Q28 48 19 70M40 25Q50 49 41 76M65 26Q58 54 72 78M82 33L87 68"
+
+ stroke="#cf7881" stroke-width="2" opacity=".4" fill="none"/>
+
+ <path d="M5 72Q30 88 52 71Q71 84 95 75"
+
+ stroke="#b78b59" stroke-width="1.5" fill="none"/>
+
+ `;
+
+}
+
+
+/* SEASHELL */
+
+function seashellArt(){
+
+ return `
+
+ <ellipse cx="50" cy="81" rx="40" ry="10" fill="#100906" opacity=".4"/>
+
+ <path d="M50 82Q5 56 8 35Q10 24 21 26Q23 10 35 15Q48 0 58 14Q74 5 80 25Q95 23 94 42Q88 65 50 82Z"
+
+ fill="#d9bea6" stroke="#92735e" stroke-width="1.5"/>
+
+ ${Array.from({length:9},(_,i)=>`
+
+ <path d="M50 79Q${12+i*9} 55 ${10+i*10} ${24+Math.abs(i-4)*4}"
+
+ stroke="#a88874" stroke-width="2" fill="none" opacity=".8"/>
+
+ `).join('')}
+
+ <path d="M50 82Q30 75 28 65Q50 58 72 65Q70 76 50 82Z" fill="#bd9290"/>
+
+ `;
+
+}
+
+
+/* ANTIQUE CAKE SLICE SERVER */
+
+function cakeServerArt(){
+
+ return `
+
+ <g transform="rotate(35 50 50)">
+
+ <path d="M50 5Q58 17 70 35L78 53Q50 64 22 53L30 35Z"
+
+ fill="#bdbdb1" stroke="#77786d" stroke-width="1.5"/>
+
+ <path d="M50 11L28 50Q50 57 72 50Z" fill="#d7d7cd" opacity=".6"/>
+
+ <path d="M50 17Q34 35 50 45Q66 35 50 17Z" stroke="#898b80" fill="none"/>
+
+ <path d="M39 49Q50 35 61 49" stroke="#898b80" fill="none"/>
+
+ <rect x="44" y="57" width="12" height="8" fill="url(#gold)"/>
+
+ <path d="M43 65Q36 73 44 95Q50 100 56 95Q64 73 57 65Z"
+
+ fill="#c7b38e" stroke="#887348"/>
+
+ <path d="M45 70L55 91M55 70L45 91" stroke="#9c875d" stroke-width="1.3"/>
+
+ </g>
+
+ `;
+
+}
+
+
+/* MERMAID DOLL */
+
+function mermaidArt(){
+
+ return `
+
+ <path d="M37 49Q24 65 42 78Q63 84 65 92Q80 82 94 87Q84 69 65 75Q58 65 63 49Z"
+
+ fill="#577d72" stroke="#354f47" stroke-width="1.5"/>
+
+ <path d="M65 92Q82 98 94 87Q79 87 65 92Z" fill="#75998a"/>
+
+ ${Array.from({length:12},(_,i)=>`
+
+ <path d="M${35+i%3*9} ${54+Math.floor(i/3)*6}q4 7 8 0"
+
+ stroke="#b7c2a4" opacity=".7" stroke-width="1" fill="none"/>
+
+ `).join('')}
+
+ <path d="M40 29H60L65 53Q50 61 35 53Z" fill="#c9aa90"/>
+
+ <path d="M38 32L24 49L28 54L45 39M62 32L75 49L71 54L55 39" fill="#c9aa90"/>
+
+ <path d="M36 44Q40 33 49 44Q58 33 64 44L60 49H40Z" fill="#8c777e"/>
+
+ <path d="M27 24Q20 -3 50 0Q80 -3 73 28L80 53Q65 64 57 41H43Q36 63 20 53Z" fill="#976c48"/>
+
+ <ellipse cx="50" cy="20" rx="18" ry="21" fill="#d8b99a"/>
+
+ <path d="M32 15Q30 -5 50 2Q68 -3 69 16L55 8L44 13L38 8Z" fill="#976c48"/>
+
+ <circle cx="43" cy="20" r="2.5" fill="#526f69"/>
+
+ <circle cx="57" cy="20" r="2.5" fill="#526f69"/>
+
+ <ellipse cx="50" cy="31" rx="5" ry="2" fill="#99505c"/>
+
+ `;
+
+}
+
+
+/* PURPLE AGATE */
+
+function agateArt(){
+
+ return `
+
+ <ellipse cx="50" cy="90" rx="35" ry="7" fill="#100906" opacity=".5"/>
+
+ <path d="M12 73L20 24L43 5L69 12L87 34L92 76L70 91L30 89Z"
+
+ fill="#66516f" stroke="#392c42" stroke-width="2"/>
+
+ <path d="M20 70L28 29L45 15L64 22L78 40L82 73L65 82L35 81Z" fill="#ad97ba"/>
+
+ <path d="M28 66L37 37L47 26L63 34L71 48L73 70L59 74L39 72Z" fill="#695179"/>
+
+ <path d="M37 61L45 42L56 37L65 53L62 66L48 69Z" fill="#c9afda"/>
+
+ ${Array.from({length:16},(_,i)=>`
+
+ <path d="M${42+i%4*5} ${43+Math.floor(i/4)*6}l4 -6 l4 6 l-4 5Z"
+
+ fill="${i%2===0?'#e3d0ed':'#9277ad'}" opacity=".8"/>
+
+ `).join('')}
+
+ `;
+
+}
+
+
+/* VENUS FLYTRAP */
+
+function flytrapArt(){
+
+ return `
+
+ <ellipse cx="50" cy="93" rx="29" ry="6" fill="#100906" opacity=".5"/>
+
+ <path d="M26 65H74L66 92H34Z" fill="#a17051" stroke="#61432f"/>
+
+ <ellipse cx="50" cy="65" rx="24" ry="7" fill="#563b27" stroke="#a17051" stroke-width="3"/>
+
+ <path d="M50 65Q42 40 20 23M50 65Q53 23 75 14M50 65Q70 49 87 43"
+
+ stroke="#597447" stroke-width="4" fill="none"/>
+
+ <path d="M49 60Q20 40 24 56Q28 69 49 60Z" fill="#6b8550"/>
+
+ <path d="M53 58Q78 37 75 57Q69 67 53 58Z" fill="#526d43"/>
+
+ ${[
+ [20,23,-30],
+ [75,14,24],
+ [87,43,45]
+ ].map(([x,y,r])=>`
+
+ <g transform="translate(${x} ${y}) rotate(${r})">
+
+ <path d="M0 0Q-26 -6 -17 -22Q-2 -21 0 0Z" fill="#71894f" stroke="#3c5634"/>
+
+ <path d="M0 0Q26 -6 17 -22Q2 -21 0 0Z" fill="#849b5c" stroke="#3c5634"/>
+
+ <path d="M-13 -18Q-3 -17 0 0Q3 -17 13 -18" fill="#a65e65"/>
+
+ ${Array.from({length:5},(_,i)=>`
+
+ <path d="M${-17+i*3} ${-19+i*3}l-3 -6M${17-i*3} ${-19+i*3}l3 -6"
+
+ stroke="#b2be87" stroke-width="1.3"/>
+
+ `).join('')}
+
+ </g>
+
+ `).join('')}
+
+ `;
+
+}
+
+
+/* GOLD POCKET WATCH */
+
+function pocketWatchArt(){
+
+ return `
+
+ <path d="M50 10Q20 -10 13 10Q4 28 24 35"
+
+ stroke="#b69a61" stroke-width="4" stroke-dasharray="3 2" fill="none"/>
+
+ <ellipse cx="50" cy="12" rx="8" ry="9" stroke="url(#gold)" stroke-width="4" fill="none"/>
+
+ <rect x="44" y="16" width="12" height="9" fill="url(#gold)"/>
+
+ <circle cx="50" cy="57" r="35" fill="url(#gold)" stroke="#70512b" stroke-width="2"/>
+
+ <circle cx="50" cy="57" r="29" fill="#d6c7a3" stroke="#876a41" stroke-width="2"/>
+
+ ${[
+ 'XII','I','II','III','IV','V',
+ 'VI','VII','VIII','IX','X','XI'
+ ].map((n,i)=>{
+
+  const angle=i*Math.PI/6;
+
+  return `
+
+  <text x="${50+Math.sin(angle)*22}"
+  y="${59-Math.cos(angle)*22}"
+  text-anchor="middle"
+  font-family="Georgia"
+  font-size="6"
+  fill="#59452e">${n}</text>
+
+  `;
+
+ }).join('')}
+
+ <path d="M50 57L38 48M50 57L62 38"
+
+ stroke="#3e3023" stroke-width="2.2" stroke-linecap="round"/>
+
+ <circle cx="50" cy="57" r="2.5" fill="#705331"/>
+
+ <circle cx="50" cy="74" r="6" fill="none" stroke="#a58c61"/>
+
+ <path d="M50 74L53 70" stroke="#5f4b34"/>
+
+ `;
+
+}
+
+
+/* COLLECTION OBJECTS */
+
+const collectionObjects=[
+
+ {id:'treeStamps',name:'Tree-shaped rubber stamps',draw:treeStampArt},
+
+ {id:'redFabric',name:'Red fabric',draw:redFabricArt},
+
+ {id:'seashell',name:'Seashell',draw:seashellArt},
+
+ {id:'cakeServer',name:'Antique cake slice server',draw:cakeServerArt},
+
+ {id:'mermaid',name:'Mermaid doll',draw:mermaidArt},
+
+ {id:'agate',name:'Purple agate crystal',draw:agateArt},
+
+ {id:'flytrap',name:'Venus flytrap',draw:flytrapArt},
+
+ {id:'pocketWatch',name:'Gold pocket watch',draw:pocketWatchArt}
+
+];
+
+
+/* HIDDEN ROOM */
+
+function hiddenCollection(){
+
+ if(!miniGillHelped)return;
+
+ show('hiddenCollection',`
+
+ ${backdrop()}
+
+ <!-- SHELVING -->
+
+ <rect x="45" y="22" width="510" height="267" fill="url(#wood)" stroke="#9e784a" stroke-width="5" filter="url(#shadow)"/>
+
+ <rect x="57" y="35" width="486" height="239" fill="#211611"/>
+
+ <rect x="57" y="38" width="486" height="116" fill="url(#velvet)" opacity=".35"/>
+
+ <rect x="57" y="163" width="486" height="109" fill="url(#velvet)" opacity=".3"/>
+
+ <path d="M55 155H545M55 278H545" stroke="#a6804d" stroke-width="8"/>
+
+ <!-- DISPLAY OBJECTS -->
+
+ ${collectionObjects.map((object,i)=>{
+
+  const x=70+(i%4)*119;
+
+  const y=i<4?42:165;
+
+  return `
+
+  <g id="${object.id}" filter="url(#shadow)">
+
+  <svg x="${x}" y="${y}" width="100" height="100" viewBox="0 0 100 100">
+
+  <rect width="100" height="100" fill="transparent"/>
+
+  ${object.draw()}
+
+  </svg>
+
+  </g>
+
+  `;
+
+ }).join('')}
+
+ <!-- SMALL CORRESPONDENCE CABINET -->
+
+ <g id="correspondenceCabinet" filter="url(#shadow)">
+
+ <rect x="423" y="300" width="114" height="80" fill="url(#wood)" stroke="#9c7546" stroke-width="3"/>
+
+ <rect x="431" y="310" width="98" height="55" fill="#69472d" stroke="#38251a" stroke-width="3"/>
+
+ <rect x="437" y="316" width="86" height="43" fill="none" stroke="#ab8251"/>
+
+ <ellipse cx="480" cy="338" rx="11" ry="9" fill="url(#gold)"/>
+
+ <circle cx="480" cy="335" r="2.5" fill="#211711"/>
+
+ <path d="M480 337V342" stroke="#211711" stroke-width="2"/>
+
+ <path d="M430 380V391M530 380V391" stroke="#513421" stroke-width="7"/>
+
+ </g>
+
+ <ellipse cx="280" cy="357" rx="90" ry="24" fill="#603239" stroke="#a6804d" stroke-width="2"/>
+
+ <g transform="translate(73 311) scale(.38)">
+
+ ${doll('button')}
+
+ </g>
+
+ `,
+
+ 'Which of these objects do you think reminds me of you?',
+
+ 'Tap an object to examine it.'
+
+ );
+
+ collectionObjects.forEach(object=>{
+
+  hot(object.id,()=>examineCollectionObject(object));
+
+ });
+
+ hot('correspondenceCabinet',unlockCorrespondence);
+
+}
+
+
+/* EXAMINE OBJECT */
+
+function examineCollectionObject(object){
+
+ show('collectionObject',`
+
+ <rect width="600" height="400" fill="#211713"/>
+
+ <rect y="280" width="600" height="120" fill="url(#wood)"/>
+
+ <ellipse cx="300" cy="210" rx="245" ry="190" fill="url(#light)" opacity=".55"/>
+
+ <ellipse cx="300" cy="338" rx="145" ry="23" fill="#100906" opacity=".55"/>
+
+ <svg x="150" y="45" width="300" height="300" viewBox="0 0 100 100" filter="url(#shadow)">
+
+ ${object.draw()}
+
+ </svg>
+
+ `,'',object.name+'.');
+
+}
+
+
+/* UNLOCK THE CORRESPONDENCE CABINET */
+
+async function unlockCorrespondence(){
+
+ if(correspondenceUnlocked){
+
+  correspondenceDrawer(false);
+
+  return;
+
+ }
+
+ if(selected!=='key'||!inventory.has('key')){
+
+  sound(85,.15,.02);
+
+  say('');
+
+  help('It is locked.');
+
+  return;
+
+ }
+
+ busy=true;
+
+ sound(220,.2,.025);
+
+ noise(.3,.015);
+
+ await wait(700);
+
+ correspondenceUnlocked=true;
+
+ selected=null;
+
+ drawInventory();
+
+ correspondenceDrawer(true);
+
+}
+
+
+/* CORRESPONDENCE DRAWER */
+
+async function correspondenceDrawer(animate=false){
+
+ if(!correspondenceUnlocked)return;
+
+ busy=animate;
+
+ show('correspondenceDrawer',`
+
+ <defs>
+
+ <clipPath id="lettersDrawerClip">
+
+ <rect x="65" y="45" width="470" height="310"/>
+
+ </clipPath>
+
+ </defs>
+
+ <rect width="600" height="400" fill="#251914"/>
+
+ <rect x="40" y="20" width="520" height="360" fill="url(#wood)" stroke="#a78050" stroke-width="6"/>
+
+ <g clip-path="url(#lettersDrawerClip)">
+
+ <rect x="65" y="45" width="470" height="310" fill="#1c100c"/>
+
+ <rect x="75" y="55" width="450" height="290" fill="url(#velvet)"/>
+
+ <!-- OLD ENVELOPES -->
+
+ <g transform="rotate(-14 170 140)">
+
+ <rect x="90" y="85" width="170" height="105" fill="#b7a180" stroke="#8b7250"/>
+
+ <path d="M90 85L175 145L260 85" stroke="#8c7452" fill="none"/>
+
+ <rect x="223" y="95" width="24" height="30" fill="#8c6e76" stroke="#d3bc96" stroke-dasharray="2 2"/>
+
+ <path d="M120 150H204M120 162H190M120 174H180" stroke="#766249" stroke-width="1"/>
+
+ </g>
+
+ <g transform="rotate(13 410 135)">
+
+ <rect x="330" y="80" width="160" height="110" fill="#c6b28f" stroke="#8b7250"/>
+
+ <path d="M330 80L410 145L490 80" stroke="#a28b65" fill="none"/>
+
+ <circle cx="410" cy="145" r="9" fill="#71343a"/>
+
+ </g>
+
+ <g transform="rotate(-7 170 270)">
+
+ <rect x="85" y="220" width="175" height="90" fill="#c7b998" stroke="#927d59"/>
+
+ <path d="M105 240H215M105 252H205M105 265H228" stroke="#897359" stroke-width="1"/>
+
+ <rect x="218" y="228" width="27" height="31" fill="#787e68" stroke="#d4c49d" stroke-dasharray="2 2"/>
+
+ </g>
+
+ <!-- ADDITIONAL CORRESPONDENCE -->
+
+ <g transform="rotate(-8 275 165)">
+
+ <rect x="203" y="106" width="145" height="112" fill="#ac9b80" stroke="#78684e"/>
+
+ <path d="M220 128H332M220 140H326M220 152H305M220 164H324M220 176H311" stroke="#72644f" stroke-width="1"/>
+
+ </g>
+
+ <!-- THE READABLE LETTER -->
+
+ <g id="wonderlandLetter" transform="rotate(6 355 260)" filter="url(#shadow)">
+
+ <rect x="245" y="192" width="235" height="145" rx="2" fill="#ded0ad" stroke="#99815b" stroke-width="1.5"/>
+
+ <path d="M245 192L362 278L480 192" fill="none" stroke="#ad9670" stroke-width="1.3"/>
+
+ <path d="M245 337L330 254M480 337L395 254" stroke="#ad9670" fill="none"/>
+
+ <circle cx="362" cy="278" r="12" fill="#843d46" stroke="#5e2931"/>
+
+ <path d="M357 278L362 271L367 278L362 285Z" fill="#a15a60"/>
+
+ </g>
+
+ ${animate?`
+
+ <g id="correspondenceFront" class="drawerFront">
+
+ <rect x="65" y="45" width="470" height="310" fill="url(#wood)" stroke="#52371f" stroke-width="6"/>
+
+ <rect x="85" y="65" width="430" height="270" fill="none" stroke="#a47c48" stroke-width="4"/>
+
+ <ellipse cx="300" cy="190" rx="38" ry="15" fill="url(#gold)"/>
+
+ <path d="M275 190Q300 235 325 190" stroke="#c6a269" stroke-width="7" fill="none"/>
+
+ </g>
+
+ `:''}
+
+ </g>
+
+ `,'','Examine the correspondence.');
+
+ if(animate){
+
+  $('back').hidden=true;
+
+  await wait(250);
+
+  noise(1.4,.025);
+
+  $('correspondenceFront').classList.add('drawerOpen');
+
+  await wait(1900);
+
+  $('correspondenceFront')?.remove();
+
+ }
+
+ busy=false;
+
+ $('back').hidden=false;
+
+ hot('wonderlandLetter',wonderlandLetter);
+
+}
+
+
+/* THE WONDERLAND LETTER */
+
+function wonderlandLetter(){
+
+ show('wonderlandLetter',`
+
+ <rect width="600" height="400" fill="url(#wood)"/>
+
+ <ellipse cx="300" cy="362" rx="230" ry="25" fill="#100906" opacity=".6"/>
+
+ <g class="reveal">
+
+ <path d="M70 20L530 24L525 374L75 378Z" fill="#ded0ae" stroke="#9b8159" stroke-width="1.5" filter="url(#shadow)"/>
+
+ <path d="M88 40H512V358H88Z" fill="none" stroke="#b9a581" opacity=".55"/>
+
+ <path d="M73 139H528M75 260H526" stroke="#a58e67" stroke-width=".8" opacity=".4"/>
+
+ <g font-family="Georgia,serif" font-style="italic" font-size="20" fill="#514033" text-anchor="middle">
+
+ <text x="300" y="76">Equally lost in wonderland</text>
+
+ <text x="300" y="112">Hanging out upon my couch</text>
+
+ <text x="300" y="148">Sniff the air, pointy nose</text>
+
+ <text x="300" y="184">Pink little spooky toes</text>
+
+ <text x="300" y="220">Who is this weird and loyal friend</text>
+
+ <text x="300" y="256">wrapped up in moonlit fur,</text>
+
+ <text x="300" y="292">who keeps you midnight company?</text>
+
+ </g>
+
+ </g>
+
+ `,'','');
+
+ noise(.5,.012);
+
+}
+
 
 /* DUMBWAITER */
 
 function dumbwaiter(){
+
  selected=null;
+
  drawInventory();
 
  show('dumbwaiter',`
@@ -1673,157 +3462,239 @@ function dumbwaiter(){
  <rect width="600" height="400" fill="#302019"/>
 
  <defs>
+
  <clipPath id="liftClip">
+
  <rect x="170" y="40" width="260" height="290"/>
+
  </clipPath>
+
  </defs>
 
  <rect x="150" y="20" width="300" height="330" fill="url(#wood)" stroke="#a17b48" stroke-width="5"/>
+
  <rect x="170" y="40" width="260" height="290" fill="#100b08"/>
 
  <g id="lift" class="open" clip-path="url(#liftClip)">
 
  <g class="tray">
+
  <path d="M190 0V290M410 0V290" stroke="#9e8968" stroke-width="3"/>
+
  <rect x="180" y="280" width="240" height="30" fill="url(#wood)"/>
+
  <g id="liftItem"></g>
+
  </g>
 
  <g class="shutter">
+
  <rect x="170" y="40" width="260" height="290" fill="url(#wood)"/>
+
  ${Array.from({length:20},(_,i)=>`
+
  <path d="M170 ${45+i*14}H430" stroke="#302016" stroke-width="2"/>
+
  `).join('')}
+
  </g>
 
  </g>
 
  <g id="handle">
+
  <rect x="260" y="355" width="80" height="20" rx="5" fill="url(#gold)"/>
+
  <rect x="275" y="360" width="50" height="10" fill="#38271a"/>
+
  </g>
 
  `,'Place an object inside. Something else will be returned to you.','Select an original object from your inventory, then tap the brass handle.');
 
  hot('handle',exchange);
+
 }
 
+
 async function exchange(){
+
  if(!selected||!swaps[selected]||!inventory.has(selected)){
+
   help('Select an original object from your inventory first.');
+
   return;
+
  }
 
  busy=true;
+
  say('');
+
  help('');
 
  const outgoing=selected;
+
  const incoming=swaps[outgoing];
 
  $('lift').classList.remove('open');
 
  sound(85,.5,.04);
+
  await wait(1100);
 
  $('lift').classList.add('up');
+
  await wait(1600);
 
  inventory.delete(outgoing);
+
  selected=null;
+
  drawInventory();
 
  $('liftItem').innerHTML=`
+
  <svg x="235" y="135" width="130" height="130" viewBox="0 0 100 100">
+
  ${art(incoming)}
+
  </svg>`;
 
  await wait(500);
 
  $('lift').classList.remove('up');
+
  await wait(1600);
 
  $('lift').classList.add('open');
+
  await wait(1100);
 
  help('Something has returned. Tap the object to collect it.');
 
  const item=$('liftItem');
+
  item.style.cursor='pointer';
+
  item.setAttribute('tabindex','0');
+
  item.setAttribute('role','button');
+
  item.setAttribute('aria-label',names[incoming]);
 
  function collect(){
+
   inventory.add(incoming);
+
   item.innerHTML='';
+
   item.onclick=null;
+
   item.onkeydown=null;
+
   busy=false;
+
   drawInventory();
+
   help('Exchange another object or return to the parlour.');
+
  }
 
  item.onclick=collect;
 
  item.onkeydown=e=>{
+
   if(e.key==='Enter'||e.key===' '){
+
    e.preventDefault();
+
    collect();
+
   }
+
  };
+
 }
+
 
 /* TELEPHONE */
 
 function schedulePhone(){
+
  clearTimeout(phoneTimer);
+
  clearInterval(ringTimer);
 
  phoneTimer=setTimeout(()=>{
+
   if(currentScene!=='room'||busy){
+
    schedulePhone();
+
    return;
+
   }
 
   ringing=true;
+
   $('phoneBody')?.classList.add('ringing');
 
   let count=0;
 
   ringTimer=setInterval(()=>{
+
    if(currentScene!=='room'||++count>16){
+
     clearInterval(ringTimer);
+
     ringing=false;
+
     $('phoneBody')?.classList.remove('ringing');
+
     schedulePhone();
+
     return;
+
    }
 
    sound(470,.12,.035);
+
    sound(570,.12,.025);
 
   },400);
 
  },15000+Math.random()*25000);
+
 }
+
 
 async function telephone(){
 
  if(ringing&&!absent){
+
   say("Please don't answer it.");
+
   help('');
+
   return;
+
  }
 
  clearInterval(ringTimer);
+
  clearTimeout(phoneTimer);
+
  ringing=false;
 
  show('telephone',`
 
  <rect width="600" height="400" fill="url(#wood)"/>
- <g transform="translate(90 100) scale(2.8)">${telephoneArt()}</g>
+
+ <g transform="translate(90 100) scale(2.8)">
+
+ ${telephoneArt()}
+
+ </g>
 
  `,'','Listen.');
 
@@ -1832,295 +3703,41 @@ async function telephone(){
  noise(5,.035);
 
  for(let i=0;i<12;i++){
+
   sound(900+Math.random()*1800,.08,.012);
+
   await wait(400);
+
  }
 
  busy=false;
 
  help('Tap the arrow to return.');
+
  schedulePhone();
-}
-
-/* LEAVING */
-
-async function leave(){
- busy=true;
-
- clearTimeout(phoneTimer);
- clearInterval(ringTimer);
-
- say(absent?'':"Okay. I'll be here.");
- help('');
-
- await wait(1800);
-
- $('music').pause();
- $('music').currentTime=0;
- $('music').playbackRate=1;
-
- entrance();
-}
-
-$('back').onclick=()=>{
- if(!busy)room();
-};
-
-/* PARANORMAL EVENTS */
-
-let paranormalTimer;
-
-function scheduleParanormal(){
-
- clearTimeout(paranormalTimer);
-
- paranormalTimer=setTimeout(()=>{
-
-  if(currentScene==='room'&&!busy){
-
-   const event=Math.random();
-
-   if(event<.45){
-
-    flickerLights();
-
-   }else if(event<.8){
-
-    slowMusic();
-
-   }
-
-  }
-
-  scheduleParanormal();
-
- },25000+Math.random()*65000);
 
 }
 
-function flickerLights(){
 
- const roomScene=$('scene');
-
- roomScene.classList.remove('lightFlicker');
-
- void roomScene.offsetWidth;
-
- roomScene.classList.add('lightFlicker');
-
- setTimeout(()=>{
-
-  roomScene.classList.remove('lightFlicker');
-
- },1500);
-
-}
-
-let slowing=false;
-
-async function slowMusic(){
-
- const music=$('music');
-
- if(music.paused||slowing)return;
-
- slowing=true;
-
- if('preservesPitch' in music){
-  music.preservesPitch=false;
- }
-
- if('webkitPreservesPitch' in music){
-  music.webkitPreservesPitch=false;
- }
-
- try{
-
-  for(let i=0;i<=10;i++){
-
-   if(music.paused||
-      currentScene==='entrance')break;
-
-   music.playbackRate=1-i*.025;
-
-   await wait(150);
-
-  }
-
-  await wait(3500);
-
-  for(let i=0;i<=10;i++){
-
-   if(music.paused||
-      currentScene==='entrance')break;
-
-   music.playbackRate=.75+i*.025;
-
-   await wait(150);
-
-  }
-
- }finally{
-
-  music.playbackRate=1;
-  slowing=false;
-
- }
-
-}
-
-/* ANTIQUE PENDULUM IN PARLOUR */
-
-const originalRoom=room;
-
-room=function(){
-
- originalRoom();
-
- const svg=$('scene').querySelector('svg');
-
- if(!svg)return;
-
- const display=document.createElementNS(
-  'http://www.w3.org/2000/svg',
-  'g'
- );
-
- display.id='pendulumDisplay';
-
- display.setAttribute(
-  'transform',
-  'translate(66 304)'
- );
-
- display.innerHTML=`
-
- <g filter="url(#shadow)">
-
-  <ellipse cx="47" cy="56"
-   rx="45" ry="11"
-   fill="#21140d"/>
-
-  <ellipse cx="47" cy="51"
-   rx="43" ry="11"
-   fill="url(#wood)"
-   stroke="#997044"
-   stroke-width="2"/>
-
-  <path d="M15 59L10 88
-   M78 59L84 88"
-   stroke="#513421"
-   stroke-width="7"/>
-
-  <ellipse cx="44" cy="46"
-   rx="32" ry="8"
-   fill="#c5b18a"
-   stroke="#80633b"/>
-
-  <ellipse cx="73" cy="45"
-   rx="10" ry="4"
-   fill="url(#gold)"/>
-
-  <path d="M73 45V-15
-   Q73 -22 65 -22H44"
-   stroke="url(#gold)"
-   stroke-width="4"
-   fill="none"/>
-
-  <path d="M44 -22V19"
-   stroke="#c9ad77"
-   stroke-width="1.2"/>
-
-  <path d="M44 17L51 27
-   L44 39L37 27Z"
-   fill="#bdb5a5"
-   stroke="#806e55"/>
-
-  <path d="M44 17V39L51 27Z"
-   fill="#e6dac3"
-   opacity=".7"/>
-
- </g>
-
- `;
-
- svg.appendChild(display);
-
- hot('pendulumDisplay',pendulum);
-
-};
-
-/* PENDULUM CLOSEUP */
+/* PENDULUM */
 
 function pendulum(){
 
  show('pendulum',`
 
- <defs>
+ <rect width="600" height="400" fill="#251914"/>
 
-  <radialGradient id="pendulumIvory">
+ <rect y="110" width="600" height="290" fill="url(#wood)"/>
 
-   <stop stop-color="#e2d3b0"/>
+ <ellipse cx="300" cy="255" rx="238" ry="130" fill="#100906" opacity=".6"/>
 
-   <stop offset="1"
-    stop-color="#9b8057"/>
+ <ellipse cx="300" cy="240" rx="225" ry="120" fill="url(#pendulumIvory)" stroke="#765331" stroke-width="7"/>
 
-  </radialGradient>
+ <ellipse cx="300" cy="240" rx="212" ry="108" fill="none" stroke="#80623c" stroke-width="2"/>
 
-  <linearGradient id="pendulumCrystal">
+ <ellipse cx="300" cy="240" rx="195" ry="94" fill="none" stroke="#80623c" stroke-width="1"/>
 
-   <stop stop-color="#706b76"/>
-
-   <stop offset=".35"
-    stop-color="#e3d9cb"/>
-
-   <stop offset=".6"
-    stop-color="#aaa1b2"/>
-
-   <stop offset="1"
-    stop-color="#504952"/>
-
-  </linearGradient>
-
- </defs>
-
- <rect width="600"
-  height="400"
-  fill="#251914"/>
-
- <rect y="110"
-  width="600"
-  height="290"
-  fill="url(#wood)"/>
-
- <ellipse cx="300" cy="255"
-  rx="238" ry="130"
-  fill="#100906"
-  opacity=".6"/>
-
- <ellipse cx="300" cy="240"
-  rx="225" ry="120"
-  fill="url(#pendulumIvory)"
-  stroke="#765331"
-  stroke-width="7"/>
-
- <ellipse cx="300" cy="240"
-  rx="212" ry="108"
-  fill="none"
-  stroke="#80623c"
-  stroke-width="2"/>
-
- <ellipse cx="300" cy="240"
-  rx="195" ry="94"
-  fill="none"
-  stroke="#80623c"
-  stroke-width="1"/>
-
- <ellipse cx="300" cy="240"
-  rx="110" ry="58"
-  fill="none"
-  stroke="#967951"
-  stroke-dasharray="3 5"/>
+ <ellipse cx="300" cy="240" rx="110" ry="58" fill="none" stroke="#967951" stroke-dasharray="3 5"/>
 
  ${Array.from({length:48},(_,i)=>{
 
@@ -2128,13 +3745,11 @@ function pendulum(){
 
   return `
 
-   <path d="M${300+Math.cos(angle)*200}
-    ${240+Math.sin(angle)*100}
-    L${300+Math.cos(angle)*207}
-    ${240+Math.sin(angle)*105}"
+  <path d="M${300+Math.cos(angle)*200} ${240+Math.sin(angle)*100}
 
-    stroke="#755936"
-    stroke-width="${i%4===0?2:1}"/>
+  L${300+Math.cos(angle)*207} ${240+Math.sin(angle)*105}"
+
+  stroke="#755936" stroke-width="${i%4===0?2:1}"/>
 
   `;
 
@@ -2142,114 +3757,45 @@ function pendulum(){
 
  <g fill="#80633f">
 
-  <path d="M300 300L304 311
-   L315 315L304 319
-   L300 330L296 319
-   L285 315L296 311Z"/>
+ <path d="M300 300L304 311L315 315L304 319L300 330L296 319L285 315L296 311Z"/>
 
-  <path d="M300 145L304 156
-   L315 160L304 164
-   L300 175L296 164
-   L285 160L296 156Z"/>
+ <path d="M300 145L304 156L315 160L304 164L300 175L296 164L285 160L296 156Z"/>
 
  </g>
 
- <text id="pendulumYes"
-  class="pendulumAnswer"
-  x="170" y="252"
-  text-anchor="middle"
-  font-family="Georgia"
-  font-size="32"
-  fill="#63482d">
+ <text id="pendulumYes" class="pendulumAnswer" x="170" y="252" text-anchor="middle" font-family="Georgia" font-size="32" fill="#63482d">YES</text>
 
-  YES
+ <text id="pendulumNo" class="pendulumAnswer" x="430" y="252" text-anchor="middle" font-family="Georgia" font-size="32" fill="#63482d">NO</text>
 
- </text>
+ <ellipse cx="500" cy="280" rx="40" ry="14" fill="#322016" opacity=".6"/>
 
- <text id="pendulumNo"
-  class="pendulumAnswer"
-  x="430" y="252"
-  text-anchor="middle"
-  font-family="Georgia"
-  font-size="32"
-  fill="#63482d">
+ <ellipse cx="500" cy="271" rx="38" ry="12" fill="url(#gold)" stroke="#70502d" stroke-width="2"/>
 
-  NO
+ <path d="M500 265V65Q500 45 480 45H300" stroke="url(#gold)" stroke-width="11" fill="none"/>
 
- </text>
+ <path d="M496 255V65Q496 49 480 49H310" stroke="#e0c28a" stroke-width="2" opacity=".5" fill="none"/>
 
- <ellipse cx="500" cy="280"
-  rx="40" ry="14"
-  fill="#322016"
-  opacity=".6"/>
+ <circle cx="300" cy="45" r="7" fill="url(#gold)"/>
 
- <ellipse cx="500" cy="271"
-  rx="38" ry="12"
-  fill="url(#gold)"
-  stroke="#70502d"
-  stroke-width="2"/>
-
- <path d="M500 265V65
-  Q500 45 480 45H300"
-  stroke="url(#gold)"
-  stroke-width="11"
-  fill="none"/>
-
- <path d="M496 255V65
-  Q496 49 480 49H310"
-  stroke="#e0c28a"
-  stroke-width="2"
-  opacity=".5"
-  fill="none"/>
-
- <circle cx="300" cy="45"
-  r="7"
-  fill="url(#gold)"/>
-
- <ellipse cx="300" cy="276"
-  rx="24" ry="9"
-  fill="#3d2b1b"
-  opacity=".2"/>
+ <ellipse cx="300" cy="276" rx="24" ry="9" fill="#3d2b1b" opacity=".2"/>
 
  <g id="pendulumChain">
 
-  <path d="M300 45V225"
-   stroke="#bfa576"
-   stroke-width="2"
-   stroke-dasharray="3 2"/>
+ <path d="M300 45V225" stroke="#bfa576" stroke-width="2" stroke-dasharray="3 2"/>
 
-  <circle cx="300" cy="225"
-   r="5"
-   fill="url(#gold)"/>
+ <circle cx="300" cy="225" r="5" fill="url(#gold)"/>
 
-  <path d="M300 225L318 245
-   L310 268L300 280
-   L290 268L282 245Z"
-   fill="url(#pendulumCrystal)"
-   stroke="#8b7c73"
-   stroke-width="1.5"/>
+ <path d="M300 225L318 245L310 268L300 280L290 268L282 245Z" fill="url(#pendulumCrystal)" stroke="#8b7c73" stroke-width="1.5"/>
 
-  <path d="M300 225L300 280
-   L318 245Z"
-   fill="#f3e7d4"
-   opacity=".4"/>
+ <path d="M300 225L300 280L318 245Z" fill="#f3e7d4" opacity=".4"/>
 
-  <path d="M300 225L282 245
-   L300 253Z"
-   fill="#e0d7cf"
-   opacity=".5"/>
+ <path d="M300 225L282 245L300 253Z" fill="#e0d7cf" opacity=".5"/>
 
-  <path d="M300 253L310 268
-   L300 280Z"
-   fill="#716879"
-   opacity=".6"/>
+ <path d="M300 253L310 268L300 280Z" fill="#716879" opacity=".6"/>
 
  </g>
 
- <rect id="pendulumTouch"
-  x="75" y="25"
-  width="450" height="340"
-  fill="transparent"/>
+ <rect id="pendulumTouch" x="75" y="25" width="450" height="340" fill="transparent"/>
 
  `,
 
@@ -2262,6 +3808,7 @@ function pendulum(){
  hot('pendulumTouch',swingPendulum);
 
 }
+
 
 async function swingPendulum(){
 
@@ -2295,17 +3842,15 @@ async function swingPendulum(){
 
  await wait(5600);
 
- const answer=Math.random()<.5
-  ?'YES'
-  :'NO';
+ const answer=Math.random()<.5?'YES':'NO';
 
  chain.classList.remove('swinging');
 
  chain.style.transform=
 
-  answer==='YES'
-  ?'rotate(34deg)'
-  :'rotate(-34deg)';
+ answer==='YES'
+ ?'rotate(34deg)'
+ :'rotate(-34deg)';
 
  await wait(2100);
 
@@ -2323,9 +3868,7 @@ async function swingPendulum(){
 
  say(answer+'.');
 
- help(
-  'Touch the pendulum to ask another question.'
- );
+ help('Touch the pendulum to ask another question.');
 
  busy=false;
 
@@ -2333,9 +3876,285 @@ async function swingPendulum(){
 
 }
 
+
+/* PARANORMAL EVENTS */
+
+function scheduleParanormal(){
+
+ clearTimeout(paranormalTimer);
+
+ paranormalTimer=setTimeout(()=>{
+
+  if(currentScene==='room'&&!busy){
+
+   const event=Math.random();
+
+   if(event<.45){
+
+    flickerLights();
+
+   }else if(event<.8){
+
+    slowMusic();
+
+   }
+
+  }
+
+  scheduleParanormal();
+
+ },25000+Math.random()*65000);
+
+}
+
+
+function flickerLights(){
+
+ const roomScene=$('scene');
+
+ roomScene.classList.remove('lightFlicker');
+
+ void roomScene.offsetWidth;
+
+ roomScene.classList.add('lightFlicker');
+
+ setTimeout(()=>{
+
+  roomScene.classList.remove('lightFlicker');
+
+ },1500);
+
+}
+
+
+function disablePitchPreservation(){
+
+ const music=$('music');
+
+ if('preservesPitch' in music){
+
+  music.preservesPitch=false;
+
+ }
+
+ if('webkitPreservesPitch' in music){
+
+  music.webkitPreservesPitch=false;
+
+ }
+
+}
+
+
+async function slowMusic(){
+
+ const music=$('music');
+
+ if(music.paused||slowing||isBedroomScene())return;
+
+ slowing=true;
+
+ const token=++musicEffectToken;
+
+ disablePitchPreservation();
+
+ try{
+
+  for(let i=0;i<=10;i++){
+
+   if(token!==musicEffectToken||
+   music.paused||
+   currentScene==='entrance'||
+   isBedroomScene())return;
+
+   music.playbackRate=1-i*.025;
+
+   await wait(150);
+
+  }
+
+  await wait(3500);
+
+  for(let i=0;i<=10;i++){
+
+   if(token!==musicEffectToken||
+   music.paused||
+   currentScene==='entrance'||
+   isBedroomScene())return;
+
+   music.playbackRate=.75+i*.025;
+
+   await wait(150);
+
+  }
+
+ }finally{
+
+  if(token===musicEffectToken&&!isBedroomScene()){
+
+   music.playbackRate=1;
+
+  }
+
+  slowing=false;
+
+ }
+
+}
+
+
+/* BEDROOM MUSIC DISTORTION */
+
+function startBedroomMusic(){
+
+ clearTimeout(bedroomTimer);
+
+ const music=$('music');
+
+ const token=++musicEffectToken;
+
+ music.playbackRate=1;
+
+ bedroomTimer=setTimeout(async()=>{
+
+  if(!isBedroomScene()||
+  token!==musicEffectToken)return;
+
+  disablePitchPreservation();
+
+  for(let i=0;i<=20;i++){
+
+   if(token!==musicEffectToken||
+   !isBedroomScene())return;
+
+   music.playbackRate=1-i*.014;
+
+   await wait(160);
+
+  }
+
+  if(token!==musicEffectToken||
+  !isBedroomScene())return;
+
+  music.playbackRate=.72;
+
+  while(token===musicEffectToken&&isBedroomScene()){
+
+   await wait(1200);
+
+   if(token!==musicEffectToken||
+   !isBedroomScene())return;
+
+   music.playbackRate=.70+Math.random()*.04;
+
+  }
+
+ },4000);
+
+}
+
+
+function stopBedroomMusic(){
+
+ clearTimeout(bedroomTimer);
+
+ musicEffectToken++;
+
+ $('music').playbackRate=1;
+
+}
+
+
+/* LEAVING */
+
+async function leave(){
+
+ busy=true;
+
+ clearTimeout(phoneTimer);
+
+ clearInterval(ringTimer);
+
+ stopBedroomMusic();
+
+ say(absent?'':"Okay. I'll be here.");
+
+ help('');
+
+ await wait(1800);
+
+ $('music').pause();
+
+ $('music').currentTime=0;
+
+ $('music').playbackRate=1;
+
+ entrance();
+
+}
+
+
+/* RETURN NAVIGATION */
+
+$('back').onclick=()=>{
+
+ if(busy)return;
+
+ switch(currentScene){
+
+ case 'crystalBall':
+
+  wardrobe();
+
+  break;
+
+ case 'pendulum':
+
+  cabinet();
+
+  break;
+
+ case 'bedroomEnvelope':
+
+ case 'bedroomJar':
+
+  bedroom(false);
+
+  break;
+
+ case 'hiddenCollection':
+
+  smallDoor();
+
+  break;
+
+ case 'collectionObject':
+
+ case 'correspondenceDrawer':
+
+  hiddenCollection();
+
+  break;
+
+ case 'wonderlandLetter':
+
+  correspondenceDrawer(false);
+
+  break;
+
+ default:
+
+  room();
+
+ }
+
+};
+
+
 /* START */
 
 entrance();
+
 scheduleParanormal();
 
 </script>
